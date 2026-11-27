@@ -1,0 +1,17 @@
+# TacticalEye — dependencias de Python (versiones fijadas al entorno validado)
+
+# API y servidor
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.4
+
+# Cliente HTTP: scraping de FotMob y llamadas a la IA local (Ollama)
+requests==2.34.2
+urllib3==2.8.0
+
+# Motor determinista y modo histórico (StatsBomb)
+pandas==3.1.1
+statsbombpy==1.22.0
+
+# Tests
+pytest==9.1.1

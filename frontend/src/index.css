@@ -1,0 +1,243 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tema conmutable (claro / oscuro / sistema).
+ * Los colores viven en variables CSS para que un mismo className sirva en ambos temas.
+ * `:root` define el tema claro y `.dark` (aplicado en <html>) el oscuro.
+ */
+:root {
+  color-scheme: light;
+
+  /* Texto y superficies */
+  --ink: 15 23 42;
+  --page-bg: #e9eef6;
+  --page-grad-1: rgba(16, 185, 129, 0.18);
+  --page-grad-2: rgba(56, 189, 248, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --glass-shadow: 0 14px 34px -20px rgba(15, 23, 42, 0.4);
+  --surface-bg: rgba(255, 255, 255, 0.68);
+  --field-bg: rgba(255, 255, 255, 0.9);
+
+  /* Slate */
+  --slate-100: 30 41 59;
+  --slate-200: 51 65 85;
+  --slate-300: 51 65 85;
+  --slate-400: 100 116 139;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+
+  /* Acentos oscurecidos para mantener contraste sobre fondo claro */
+  --emerald-100: 4 120 87;
+  --emerald-200: 4 120 87;
+  --emerald-300: 5 150 105;
+  --emerald-400: 5 150 105;
+  --emerald-500: 5 150 105;
+  --cyan-100: 14 116 144;
+  --cyan-200: 14 116 144;
+  --cyan-300: 8 145 178;
+  --cyan-400: 8 145 178;
+  --cyan-500: 8 145 178;
+  --sky-100: 3 105 161;
+  --sky-200: 3 105 161;
+  --sky-300: 2 132 199;
+  --sky-400: 2 132 199;
+  --sky-500: 2 132 199;
+  --rose-100: 190 18 60;
+  --rose-200: 190 18 60;
+  --rose-300: 225 29 72;
+  --rose-400: 225 29 72;
+  --rose-500: 225 29 72;
+  --amber-100: 180 83 9;
+  --amber-200: 180 83 9;
+  --amber-300: 217 119 6;
+  --amber-400: 217 119 6;
+  --amber-500: 217 119 6;
+  --violet-100: 109 40 217;
+  --violet-200: 109 40 217;
+  --violet-300: 124 58 237;
+  --violet-400: 124 58 237;
+  --violet-500: 124 58 237;
+  --red-500: 220 38 38;
+  --red-600: 220 38 38;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --ink: 255 255 255;
+  --page-bg: #080c11;
+  --page-grad-1: rgba(16, 185, 129, 0.12);
+  --page-grad-2: rgba(56, 189, 248, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 18px 44px -24px rgba(0, 0, 0, 0.8);
+  --surface-bg: rgba(8, 18, 26, 0.6);
+  --field-bg: #0d131a;
+
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+
+  --emerald-100: 209 250 229;
+  --emerald-200: 167 243 208;
+  --emerald-300: 110 231 183;
+  --emerald-400: 52 211 153;
+  --emerald-500: 16 185 129;
+  --cyan-100: 207 250 254;
+  --cyan-200: 165 243 252;
+  --cyan-300: 103 232 249;
+  --cyan-400: 34 211 238;
+  --cyan-500: 6 182 212;
+  --sky-100: 224 242 254;
+  --sky-200: 186 230 253;
+  --sky-300: 125 211 252;
+  --sky-400: 56 189 248;
+  --sky-500: 14 165 233;
+  --rose-100: 255 228 230;
+  --rose-200: 254 205 211;
+  --rose-300: 253 164 175;
+  --rose-400: 251 113 133;
+  --rose-500: 244 63 94;
+  --amber-100: 254 243 199;
+  --amber-200: 253 230 138;
+  --amber-300: 252 211 77;
+  --amber-400: 251 191 36;
+  --amber-500: 245 158 11;
+  --violet-100: 237 233 254;
+  --violet-200: 221 214 254;
+  --violet-300: 196 181 253;
+  --violet-400: 167 139 250;
+  --violet-500: 139 92 246;
+  --red-500: 239 68 68;
+  --red-600: 220 38 38;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply antialiased;
+  color: rgb(var(--ink));
+  background-color: var(--page-bg);
+  background-image: radial-gradient(60rem 40rem at 80% -10%, var(--page-grad-1), transparent),
+    radial-gradient(50rem 40rem at -10% 10%, var(--page-grad-2), transparent);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* Superficie de cristal: translúcida, con desenfoque del fondo. */
+  .glass {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* Panel interior (más opaco que el cristal, sin desenfoque). */
+  .surface {
+    background-color: var(--surface-bg);
+  }
+
+  /* Campos de formulario (selects) legibles en ambos temas. */
+  .field {
+    background-color: var(--field-bg);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  /* Sin restricciones de altura: permite paginar el informe completo. */
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Al imprimir, el contenido de los desplegables siempre está visible. */
+  .collapsible-body {
+    display: block !important;
+  }
+
+  .no-print,
+  select,
+  input[type='range'] {
+    display: none !important;
+  }
+
+  /* Tema claro: el texto oscuro es legible aunque el navegador no imprima fondos. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  span,
+  strong,
+  b,
+  small,
+  em,
+  li,
+  td,
+  th,
+  dt,
+  dd,
+  label,
+  button,
+  div,
+  article,
+  header,
+  footer,
+  aside {
+    color: #0f172a !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Sin recortes ni fondos oscuros en las tarjetas del informe. */
+  section,
+  article,
+  .glass,
+  .surface {
+    background: #ffffff !important;
+    background-image: none !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  svg text {
+    fill: #0f172a !important;
+  }
+
+  a {
+    color: #0f172a !important;
+    text-decoration: none !important;
+  }
+}
