@@ -1,4 +1,5 @@
 import type { Competition, MatchSummary } from '../types'
+import { useT } from '../i18n'
 
 interface MatchSelectorProps {
   competitions: Competition[]
@@ -31,6 +32,7 @@ export default function MatchSelector({
   onSelectMatch,
   loadingMatches,
 }: MatchSelectorProps) {
+  const t = useT()
   const clubs = competitions
     .map((c, i) => ({ c, i }))
     .filter(({ c }) => c.type === 'club')
@@ -43,21 +45,21 @@ export default function MatchSelector({
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Competición
+            {t('Competición')}
           </span>
           <select
             value={compIndex}
             onChange={(e) => onCompChange(Number(e.target.value))}
             className="field w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400/60"
           >
-            <optgroup label="Clubes">
+            <optgroup label={t('Clubes')}>
               {clubs.map(({ c, i }) => (
                 <option key={`${c.competition_id}-${c.season_id}`} value={i}>
                   {c.label}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Selecciones">
+            <optgroup label={t('Selecciones')}>
               {internationals.map(({ c, i }) => (
                 <option key={`${c.competition_id}-${c.season_id}`} value={i}>
                   {c.label}
@@ -69,17 +71,17 @@ export default function MatchSelector({
 
         <label className="block">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Equipo
+            {t('Equipo')}
           </span>
           <select
             value={team}
             onChange={(e) => onTeamChange(e.target.value)}
             className="field w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400/60"
           >
-            <option value="">Todos los equipos</option>
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            <option value="">{t('Todos los equipos')}</option>
+            {teams.map((name) => (
+              <option key={name} value={name}>
+                {name}
               </option>
             ))}
           </select>
@@ -89,14 +91,14 @@ export default function MatchSelector({
       <div className="mt-4">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Partidos recientes
+            {t('Partidos recientes')}
           </span>
-          {loadingMatches && <span className="text-xs text-emerald-400">cargando…</span>}
+          {loadingMatches && <span className="text-xs text-emerald-400">{t('cargando…')}</span>}
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-1">
           {matches.length === 0 && !loadingMatches && (
-            <span className="text-sm text-slate-500">No hay partidos para este filtro.</span>
+            <span className="text-sm text-slate-500">{t('No hay partidos para este filtro.')}</span>
           )}
           {matches.map((m) => {
             const active = m.match_id === selectedMatchId

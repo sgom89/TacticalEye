@@ -9,6 +9,7 @@ import type {
   FmTeamPatternInsight,
   FmZone,
 } from '../types'
+import { useI18n, useT } from '../i18n'
 import Formation from './Formation'
 import Collapsible from './Collapsible'
 import MatchPlanPanel from './MatchPlanPanel'
@@ -26,6 +27,7 @@ function availabilityLabel(status: string) {
 }
 
 function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) {
+  const t = useT()
   return (
     <div className="surface min-w-0 rounded-xl border border-white/10 p-3">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -38,12 +40,12 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
         <div className="mb-3 space-y-1 rounded-lg border border-amber-300/15 bg-amber-300/[0.04] p-2">
           {report.availability_alerts.map((alert) => (
             <p key={alert.id} className="text-[10px] leading-relaxed text-amber-100/80">
-              <strong>{alert.name}:</strong> {availabilityLabel(alert.status) || alert.reason || 'estado reportado'}
+              <strong>{alert.name}:</strong> {t(availabilityLabel(alert.status)) || alert.reason || t('estado reportado')}
               {alert.confirmed_unavailable
-                ? ' · FotMob prevé su regreso después del partido'
+                ? t(' · FotMob prevé su regreso después del partido')
                 : alert.exclude_from_xi
-                  ? ' · no incluido en la propuesta por precaución; disponibilidad por confirmar'
-                  : ' · disponibilidad por confirmar'}
+                  ? t(' · no incluido en la propuesta por precaución; disponibilidad por confirmar')
+                  : t(' · disponibilidad por confirmar')}
               {alert.expected_return ? ` (${alert.expected_return})` : ''}
             </p>
           ))}
@@ -60,7 +62,7 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
                     {player.name}
                   </div>
                   <div className="mt-0.5 text-[10px] text-slate-500">
-                    {player.role} · titular en {player.starts_pct}% de la muestra
+                    {t('{role} · titular en {n}% de la muestra', { role: player.role, n: player.starts_pct })}
                   </div>
                 </div>
                 <span className="shrink-0 text-xs font-bold tabular-nums text-amber-200">
@@ -68,22 +70,22 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] tabular-nums text-slate-400">
-                <span>{number(player.season_minutes, 0)} min temporada</span>
-                <span>{number(player.minutes_last3, 0)} min últimos 3 liga</span>
-                <span>{number(player.average_minutes, 0)} min/partido</span>
+                <span>{t('{n} min temporada', { n: number(player.season_minutes, 0) })}</span>
+                <span>{t('{n} min últimos 3 liga', { n: number(player.minutes_last3, 0) })}</span>
+                <span>{t('{n} min/partido', { n: number(player.average_minutes, 0) })}</span>
                 <span className={player.yellow_cards != null && player.yellow_cards >= 4 ? 'text-amber-200' : ''}>
-                  {number(player.yellow_cards, 0)} amarillas liga
+                  {t('{n} amarillas liga', { n: number(player.yellow_cards, 0) })}
                 </span>
                 <span className={player.red_cards ? 'text-rose-300' : ''}>
-                  {number(player.red_cards, 0)} rojas liga
+                  {t('{n} rojas liga', { n: number(player.red_cards, 0) })}
                 </span>
-                <span>{number(player.goals_per90, 2)} goles/90</span>
-                <span>{number(player.assists_per90, 2)} asist./90</span>
-                <span>{number(player.pass_pct, 0, '%')} pases</span>
-                <span>{number(player.tackles_per90 + player.interceptions_per90, 1)} entradas + intercepciones/90</span>
-                <span>carril {player.flank}</span>
-                <span className="text-rose-200">amenaza {player.threat_score}/100</span>
-                <span>tendencia {player.rating_trend}</span>
+                <span>{t('{n} goles/90', { n: number(player.goals_per90, 2) })}</span>
+                <span>{t('{n} asist./90', { n: number(player.assists_per90, 2) })}</span>
+                <span>{t('{n} pases', { n: number(player.pass_pct, 0, '%') })}</span>
+                <span>{t('{n} entradas + intercepciones/90', { n: number(player.tackles_per90 + player.interceptions_per90, 1) })}</span>
+                <span>{t('carril {flank}', { flank: player.flank })}</span>
+                <span className="text-rose-200">{t('amenaza {n}/100', { n: player.threat_score })}</span>
+                <span>{t('tendencia {trend}', { trend: player.rating_trend })}</span>
               </div>
               {(player.rest_advice === 'consider_less_minutes'
                 || availabilityLabel(player.availability.status)
@@ -93,29 +95,29 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {player.rest_advice === 'consider_less_minutes' && (
                     <span className="rounded bg-cyan-400/10 px-2 py-1 text-[10px] text-cyan-200">
-                      Valorar descanso o menos minutos
+                      {t('Valorar descanso o menos minutos')}
                     </span>
                   )}
                   {player.returning_from && (
                     <span className="rounded bg-cyan-400/10 px-2 py-1 text-[10px] text-cyan-200">
-                      Vuelve de {player.returning_from}
-                      {player.minutes_last3 ? ` · ${number(player.minutes_last3, 0)} min últ. 3` : ''}
+                      {t('Vuelve de {from}', { from: player.returning_from })}
+                      {player.minutes_last3 ? t(' · {n} min últ. 3', { n: number(player.minutes_last3, 0) }) : ''}
                     </span>
                   )}
                   {availabilityLabel(player.availability.status) && (
                     <span className="rounded bg-amber-400/10 px-2 py-1 text-[10px] text-amber-200">
-                      {availabilityLabel(player.availability.status)}
+                      {t(availabilityLabel(player.availability.status))}
                       {player.availability.expected_return ? ` · ${player.availability.expected_return}` : ''}
                     </span>
                   )}
                   {player.yellow_cards != null && player.yellow_cards >= 4 && (
                     <span className="rounded bg-amber-400/10 px-2 py-1 text-[10px] text-amber-200">
-                      Revisar posible acumulación
+                      {t('Revisar posible acumulación')}
                     </span>
                   )}
                   {player.red_cards != null && player.red_cards > 0 && (
                     <span className="rounded bg-rose-400/10 px-2 py-1 text-[10px] text-rose-200">
-                      Comprobar sanción vigente
+                      {t('Comprobar sanción vigente')}
                     </span>
                   )}
                 </div>
@@ -125,19 +127,23 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
         </div>
       ) : (
         <p className="rounded-lg bg-black/15 px-3 py-5 text-center text-xs text-slate-500">
-          No hay alineaciones recientes suficientes para proponer un XI.
+          {t('No hay alineaciones recientes suficientes para proponer un XI.')}
         </p>
       )}
       <div className="mt-3 border-t border-white/5 pt-3">
         <div className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-          Alternativas frecuentes
+          {t('Alternativas frecuentes')}
         </div>
         {report.alternatives.length ? (
           <div className="flex flex-wrap gap-1.5">
             {report.alternatives.map((player) => (
               <span
                 key={player.id}
-                title={`${player.role} · ${player.starts_pct}% de titularidades · ${number(player.average_rating)} de valoración media`}
+                title={t('{role} · {n}% de titularidades · {rating} de valoración media', {
+                  role: player.role,
+                  n: player.starts_pct,
+                  rating: number(player.average_rating),
+                })}
                 className="rounded-md border border-white/5 bg-white/[0.03] px-2 py-1 text-[10px] text-slate-300"
               >
                 {player.name} <span className="text-slate-500">· {player.role}</span>
@@ -145,7 +151,7 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-slate-600">Sin alternativas registradas en la muestra.</p>
+          <p className="text-[11px] text-slate-600">{t('Sin alternativas registradas en la muestra.')}</p>
         )}
       </div>
     </div>
@@ -153,10 +159,11 @@ function PlayerList({ report, name }: { report: FmProbableTeam; name: string }) 
 }
 
 function LaneBars({ title, zone }: { title: string; zone: FmZone }) {
+  const t = useT()
   const lanes: Array<[keyof FmZone, string]> = [
-    ['left', 'Izquierda'],
-    ['center', 'Centro'],
-    ['right', 'Derecha'],
+    ['left', t('Izquierda')],
+    ['center', t('Centro')],
+    ['right', t('Derecha')],
   ]
   return (
     <div className="mt-3">
@@ -180,6 +187,7 @@ function LaneBars({ title, zone }: { title: string; zone: FmZone }) {
 }
 
 function MomentumBars({ profile }: { profile: FmPreparationProfile }) {
+  const t = useT()
   const momentum = profile.momentum
   if (!momentum || !momentum.matches || !momentum.by_phase) return null
   const entries = Object.entries(momentum.by_phase).sort(
@@ -189,10 +197,10 @@ function MomentumBars({ profile }: { profile: FmPreparationProfile }) {
   return (
     <div className="mt-3 border-t border-white/5 pt-3">
       <div className="mb-1 text-[10px] font-semibold text-slate-400">
-        Momentum por tramos · {profile.team.name}
+        {t('Momentum por tramos · {team}', { team: profile.team.name })}
       </div>
       <p className="mb-2 text-[9px] text-slate-500">
-        Barra hacia la derecha = domina {profile.team.name}; hacia la izquierda = le dominan.
+        {t('Barra hacia la derecha = domina {team}; hacia la izquierda = le dominan.', { team: profile.team.name })}
       </p>
       <div className="space-y-1.5">
         {entries.map(([key, value]) => {
@@ -218,8 +226,11 @@ function MomentumBars({ profile }: { profile: FmPreparationProfile }) {
       </div>
       {momentum.strongest_phase && (
         <p className="mt-1.5 text-[10px] text-slate-500">
-          Más fuerte: {momentum.strongest_phase}′ · más débil: {momentum.weakest_phase}′ · diferencia
-          entre partidos {number(momentum.per_match_spread, 1)}
+          {t('Más fuerte: {strong}′ · más débil: {weak}′ · diferencia entre partidos {spread}', {
+            strong: momentum.strongest_phase,
+            weak: momentum.weakest_phase ?? '',
+            spread: number(momentum.per_match_spread, 1),
+          })}
         </p>
       )}
     </div>
@@ -227,13 +238,14 @@ function MomentumBars({ profile }: { profile: FmPreparationProfile }) {
 }
 
 function ThreatsCard({ report }: { report: FmProbableTeam }) {
+  const t = useT()
   const threats = report.threats ?? []
   if (!threats.length) return null
   return (
     <div className="surface min-w-0 rounded-xl border border-rose-400/15 p-4">
-      <div className="text-sm font-semibold text-white">Amenazas del rival</div>
+      <div className="text-sm font-semibold text-white">{t('Amenazas del rival')}</div>
       <p className="mb-3 text-[10px] leading-relaxed text-slate-500">
-        Jugadores más peligrosos del XI estimado (índice de amenaza 0-100 sobre la muestra).
+        {t('Jugadores más peligrosos del XI estimado (índice de amenaza 0-100 sobre la muestra).')}
       </p>
       <div className="space-y-2">
         {threats.map((threat) => (
@@ -245,14 +257,18 @@ function ThreatsCard({ report }: { report: FmProbableTeam }) {
               </span>
             </div>
             <div className="mt-0.5 text-[10px] text-slate-500">
-              {threat.role} · carril {threat.flank} · {number(threat.recent_rating, 2)} valoración ·
-              tendencia {threat.rating_trend}
+              {t('{role} · carril {flank} · {rating} valoración · tendencia {trend}', {
+                role: threat.role,
+                flank: threat.flank,
+                rating: number(threat.recent_rating, 2),
+                trend: threat.rating_trend,
+              })}
             </div>
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] tabular-nums text-slate-400">
-              <span>{number(threat.goals_per90, 2)} goles/90</span>
-              <span>{number(threat.assists_per90, 2)} asist./90</span>
+              <span>{t('{n} goles/90', { n: number(threat.goals_per90, 2) })}</span>
+              <span>{t('{n} asist./90', { n: number(threat.assists_per90, 2) })}</span>
               <span>{number(threat.xa_per90, 2)} xA/90</span>
-              <span>{number(threat.chances_created_per90, 2)} ocasiones creadas/90</span>
+              <span>{t('{n} ocasiones creadas/90', { n: number(threat.chances_created_per90, 2) })}</span>
             </div>
           </div>
         ))}
@@ -270,13 +286,13 @@ function MarkingPlanCard({
   ownName: string
   rivalName: string
 }) {
+  const t = useT()
   if (!plan.length) return null
   return (
     <div className="surface min-w-0 rounded-xl border border-cyan-400/15 p-4">
-      <div className="text-sm font-semibold text-white">Plan de marcajes</div>
+      <div className="text-sm font-semibold text-white">{t('Plan de marcajes')}</div>
       <p className="mb-3 text-[10px] leading-relaxed text-slate-500">
-        Marcador propuesto por carril: la banda del rival se invierte respecto a {ownName} (su
-        izquierda la defiende nuestra derecha).
+        {t('Marcador propuesto por carril: la banda del rival se invierte respecto a {own} (su izquierda la defiende nuestra derecha).', { own: ownName })}
       </p>
       <div className="space-y-2">
         {plan.map((item, index) => (
@@ -284,23 +300,22 @@ function MarkingPlanCard({
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="truncate font-semibold text-rose-200">{item.threat}</span>
               <span className="shrink-0 text-[10px] tabular-nums text-slate-500">
-                amenaza {item.threat_score}/100
+                {t('amenaza {n}/100', { n: item.threat_score })}
               </span>
             </div>
             <div className="mt-0.5 text-[10px] text-slate-500">
-              {item.threat_role} ({rivalName}) · carril {item.threat_flank}
+              {t('{role} ({rival}) · carril {flank}', { role: item.threat_role, rival: rivalName, flank: item.threat_flank })}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px]">
-              <span className="text-slate-500">lo marca</span>
+              <span className="text-slate-500">{t('lo marca')}</span>
               <span className="font-semibold text-emerald-200">{item.marker}</span>
               <span className="text-[10px] text-slate-500">
-                {item.marker_role} · carril {item.marker_flank} · índice defensivo{' '}
-                {number(item.marker_defensive_index, 1)}
+                {t('{role} · carril {flank} · índice defensivo {idx}', { role: item.marker_role, flank: item.marker_flank, idx: number(item.marker_defensive_index, 1) })}
               </span>
             </div>
             {!item.same_flank && (
               <div className="mt-1 text-[10px] text-amber-200">
-                Carril distinto: conviene reajustar la banda
+                {t('Carril distinto: conviene reajustar la banda')}
               </div>
             )}
           </div>
@@ -311,6 +326,7 @@ function MarkingPlanCard({
 }
 
 function FormWatchCard({ report, title }: { report: FmProbableTeam; title: string }) {
+  const t = useT()
   const watch = report.form_watch
   if (!watch) return null
   const { rising, falling, returning } = watch
@@ -322,7 +338,7 @@ function FormWatchCard({ report, title }: { report: FmProbableTeam; title: strin
         {rising.length > 0 && (
           <div>
             <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
-              En subida
+              {t('En subida')}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {rising.map((player) => (
@@ -339,7 +355,7 @@ function FormWatchCard({ report, title }: { report: FmProbableTeam; title: strin
         {falling.length > 0 && (
           <div>
             <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-              En bajada
+              {t('En bajada')}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {falling.map((player) => (
@@ -356,7 +372,7 @@ function FormWatchCard({ report, title }: { report: FmProbableTeam; title: strin
         {returning.length > 0 && (
           <div>
             <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-cyan-300">
-              Vuelven de lesión o sanción
+              {t('Vuelven de lesión o sanción')}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {returning.map((player) => (
@@ -366,7 +382,7 @@ function FormWatchCard({ report, title }: { report: FmProbableTeam; title: strin
                 >
                   {player.name}{' '}
                   <span className="text-cyan-300/70">
-                    · {player.role} · vuelve de {player.returning_from} · {number(player.minutes_last3, 0)} min últ. 3
+                    {t('· {role} · vuelve de {from} · {n} min últ. 3', { role: player.role ?? '', from: player.returning_from ?? '', n: number(player.minutes_last3, 0) })}
                   </span>
                 </span>
               ))}
@@ -385,6 +401,7 @@ const INSIGHT_KIND: Record<FmTeamPatternInsight['kind'], { label: string; tone: 
 }
 
 function InsightsList({ insights, title }: { insights: FmTeamPatternInsight[]; title: string }) {
+  const t = useT()
   if (!insights.length) return null
   return (
     <div className="mt-3 border-t border-white/5 pt-3">
@@ -399,11 +416,11 @@ function InsightsList({ insights, title }: { insights: FmTeamPatternInsight[]; t
           >
             <div className="flex items-center gap-2">
               <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${INSIGHT_KIND[insight.kind].tone}`}>
-                {INSIGHT_KIND[insight.kind].label}
+                {t(INSIGHT_KIND[insight.kind].label)}
               </span>
               <span className="truncate text-[11px] font-semibold text-slate-100">{insight.title}</span>
               <span className="ml-auto shrink-0 text-[9px] uppercase tracking-wide text-slate-500">
-                Confianza {insight.confidence}
+                {t('Confianza {level}', { level: insight.confidence })}
               </span>
             </div>
             <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{insight.text}</p>
@@ -421,15 +438,16 @@ function ScoutingCard({
   profile: FmPreparationProfile
   insightsTitle: string
 }) {
+  const t = useT()
   const metrics: Array<[string, keyof FmPatternMetrics, number, string]> = [
-    ['Posesión', 'possession', 0, '%'],
-    ['Precisión pase', 'pass_accuracy', 0, '%'],
-    ['Tiros a favor', 'shots_for', 1, ''],
-    ['Tiros concedidos', 'shots_against', 1, ''],
-    ['xG a favor', 'xg_for', 2, ''],
-    ['xG concedido', 'xg_against', 2, ''],
-    ['Faltas', 'fouls', 1, ''],
-    ['Amarillas', 'yellow_cards', 1, ''],
+    [t('Posesión'), 'possession', 0, '%'],
+    [t('Precisión pase'), 'pass_accuracy', 0, '%'],
+    [t('Tiros a favor'), 'shots_for', 1, ''],
+    [t('Tiros concedidos'), 'shots_against', 1, ''],
+    [t('xG a favor'), 'xg_for', 2, ''],
+    [t('xG concedido'), 'xg_against', 2, ''],
+    [t('Faltas'), 'fouls', 1, ''],
+    [t('Amarillas'), 'yellow_cards', 1, ''],
   ]
   return (
     <div className="surface min-w-0 rounded-xl border border-white/10 p-4">
@@ -437,7 +455,7 @@ function ScoutingCard({
         <div>
           <h4 className="text-sm font-semibold text-white">{profile.team.name}</h4>
           <p className="text-[10px] text-slate-500">
-            Tendencias · {profile.sample.analyzed} partidos con datos
+            {t('Tendencias · {n} partidos con datos', { n: profile.sample.analyzed })}
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-1">
@@ -458,8 +476,8 @@ function ScoutingCard({
           </div>
         ))}
       </div>
-      <LaneBars title="Distribución de sus ataques" zone={profile.attack_zones} />
-      <LaneBars title="Por dónde atacan sus rivales" zone={profile.opponent_attack_zones} />
+      <LaneBars title={t('Distribución de sus ataques')} zone={profile.attack_zones} />
+      <LaneBars title={t('Por dónde atacan sus rivales')} zone={profile.opponent_attack_zones} />
       <MomentumBars profile={profile} />
       <InsightsList insights={profile.insights} title={insightsTitle} />
     </div>
@@ -484,6 +502,7 @@ const VERSUS_METRICS: Array<[string, keyof FmPatternMetrics, number, string, boo
 
 /** Comparador cara a cara: los mismos indicadores de ambos equipos, cara a cara. */
 function VersusCard({ report }: { report: FmMatchPreparation }) {
+  const t = useT()
   const ours = report.team_profile
   const rival = report.opponent_profile
 
@@ -519,7 +538,7 @@ function VersusCard({ report }: { report: FmMatchPreparation }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="truncate text-xs font-semibold text-emerald-200">{ours.team.name}</div>
-          <div className="text-[10px] text-slate-500">Nosotros · {ours.sample.analyzed} partidos</div>
+          <div className="text-[10px] text-slate-500">{t('Nosotros · {n} partidos', { n: ours.sample.analyzed })}</div>
         </div>
         <div className="shrink-0 text-center">
           <div className="text-lg font-bold tabular-nums leading-none text-white">
@@ -528,17 +547,16 @@ function VersusCard({ report }: { report: FmMatchPreparation }) {
             {rivalWins}
           </div>
           <div className="mt-0.5 text-[9px] uppercase tracking-wide text-slate-500">
-            duelos ganados
+            {t('duelos ganados')}
           </div>
         </div>
         <div className="min-w-0 text-right">
           <div className="truncate text-xs font-semibold text-rose-200">{rival.team.name}</div>
-          <div className="text-[10px] text-slate-500">Rival · {rival.sample.analyzed} partidos</div>
+          <div className="text-[10px] text-slate-500">{t('Rival · {n} partidos', { n: rival.sample.analyzed })}</div>
         </div>
       </div>
       <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-        Barra hacia la izquierda = {ours.team.name}; hacia la derecha = {rival.team.name}. En negrita,
-        quién domina cada indicador; las métricas defensivas se comparan a la inversa (menos es mejor).
+        {t('Barra hacia la izquierda = {ours}; hacia la derecha = {rival}. En negrita, quién domina cada indicador; las métricas defensivas se comparan a la inversa (menos es mejor).', { ours: ours.team.name, rival: rival.team.name })}
       </p>
       <div className="mt-3 space-y-2.5">
         {rows.map((row) => {
@@ -560,7 +578,7 @@ function VersusCard({ report }: { report: FmMatchPreparation }) {
                 <span className={`w-14 shrink-0 tabular-nums ${ourClass}`}>
                   {number(row.ourValue, row.digits, row.suffix)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-center text-slate-500">{row.label}</span>
+                <span className="min-w-0 flex-1 truncate text-center text-slate-500">{t(row.label)}</span>
                 <span className={`w-14 shrink-0 text-right tabular-nums ${rivalClass}`}>
                   {number(row.rivalValue, row.digits, row.suffix)}
                 </span>
@@ -599,6 +617,7 @@ export default function MatchPreparationPanel({
   team: { team_id: number; team: string }
   limit: number
 }) {
+  const { t, locale } = useI18n()
   const requestLimit = Math.min(limit, 10)
   const [result, setResult] = useState<{
     key: string
@@ -636,33 +655,33 @@ export default function MatchPreparationPanel({
     ? report.next_match.home_id === team.team_id
       ? report.next_match.away
       : report.next_match.home
-    : 'Calendario'
+    : t('Calendario')
   const kickoff = report?.next_match.utc_time
     ? new Date(report.next_match.utc_time)
     : report?.next_match.date
       ? new Date(`${report.next_match.date}T00:00:00Z`)
       : null
   const kickoffDate = kickoff
-    ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' }).format(kickoff)
+    ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(kickoff)
     : ''
   const kickoffTime = report?.next_match.utc_time && kickoff
-    ? new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(kickoff)
+    ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(kickoff)
     : ''
 
   return (
     <Collapsible
-      title="Preparación del partido"
-      kicker="Próximo partido y XI probable"
+      title={t('Preparación del partido')}
+      kicker={t('Próximo partido y XI probable')}
       tone="emerald"
-      subtitle="El rival se toma automáticamente del calendario de la competición seleccionada."
+      subtitle={t('El rival se toma automáticamente del calendario de la competición seleccionada.')}
       meta={
         <span className="mt-2 inline-flex flex-col rounded-lg border border-white/10 bg-black/10 px-3 py-2 text-left">
-          <span className="text-[10px] uppercase tracking-wide text-slate-500">Próximo rival</span>
+          <span className="text-[10px] uppercase tracking-wide text-slate-500">{t('Próximo rival')}</span>
           <span className="mt-0.5 text-sm font-semibold text-white">{opponentName}</span>
           {report && (
             <span className="mt-0.5 text-[10px] text-slate-400">
               {kickoffDate}{kickoffTime ? ` · ${kickoffTime} UTC` : ''}
-              {' · '}{report.next_match.venue === 'home' ? 'Local' : 'Visitante'}
+              {' · '}{report.next_match.venue === 'home' ? t('Local') : t('Visitante')}
             </span>
           )}
         </span>
@@ -676,25 +695,22 @@ export default function MatchPreparationPanel({
         </div>
       )}
       {error && (
-        <ErrorNote onRetry={retry}>No se pudo generar el informe: {error}</ErrorNote>
+        <ErrorNote onRetry={retry}>{t('No se pudo generar el informe: {error}', { error })}</ErrorNote>
       )}
       {report && (
         <>
           <div className="rounded-lg border border-amber-300/15 bg-amber-300/[0.04] px-3 py-2 text-[11px] leading-relaxed text-amber-100/80">
-            XI orientativo, estimado por titularidades, minutos y valoración de los últimos{' '}
-            {report.sample_limit} partidos disponibles. Los minutos de temporada suman competiciones
-            disponibles; tarjetas y carga reciente corresponden a esta liga. Las tarjetas no confirman
-            por sí solas una sanción; revisa las bajas antes del partido.
+            {t('XI orientativo, estimado por titularidades, minutos y valoración de los últimos {n} partidos disponibles. Los minutos de temporada suman competiciones disponibles; tarjetas y carga reciente corresponden a esta liga. Las tarjetas no confirman por sí solas una sanción; revisa las bajas antes del partido.', { n: report.sample_limit })}
           </div>
           <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-500 sm:grid-cols-4">
             {[report.team, report.opponent].map((item) => (
               <div key={item.team.id} className="rounded-lg border border-white/5 bg-black/10 px-3 py-2">
                 <span className="font-semibold text-slate-300">{item.team.name}</span>
-                <span className="ml-2">{item.sample.analyzed}/{item.sample.available} partidos</span>
+                <span className="ml-2">{t('{a}/{b} partidos', { a: item.sample.analyzed, b: item.sample.available })}</span>
               </div>
             ))}
           </div>
-          <Collapsible title="Alineaciones y formación" kicker="Once inicial" tone="emerald">
+          <Collapsible title={t('Alineaciones y formación')} kicker={t('Once inicial')} tone="emerald">
             <Formation
               home={report.team.lineup}
               away={report.opponent.lineup}
@@ -702,22 +718,22 @@ export default function MatchPreparationPanel({
               awayName={report.opponent.team.name}
             />
           </Collapsible>
-          <Collapsible title="XI habitual estimado" kicker="Propuesta" tone="emerald">
+          <Collapsible title={t('XI habitual estimado')} kicker={t('Propuesta')} tone="emerald">
             <div className="grid min-w-0 gap-3 xl:grid-cols-2">
               <PlayerList report={report.team} name={report.team.team.name} />
               <PlayerList report={report.opponent} name={report.opponent.team.name} />
             </div>
           </Collapsible>
-          <Collapsible title="Lectura táctica e informe del rival" kicker="Tendencias" tone="cyan">
+          <Collapsible title={t('Lectura táctica e informe del rival')} kicker={t('Tendencias')} tone="cyan">
             <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-              <ScoutingCard profile={report.team_profile} insightsTitle="Lectura táctica propia" />
-              <ScoutingCard profile={report.opponent_profile} insightsTitle="Informe del rival" />
+              <ScoutingCard profile={report.team_profile} insightsTitle={t('Lectura táctica propia')} />
+              <ScoutingCard profile={report.opponent_profile} insightsTitle={t('Informe del rival')} />
             </div>
           </Collapsible>
-          <Collapsible title="Comparador cara a cara" kicker="Nosotros vs Rival" tone="violet">
+          <Collapsible title={t('Comparador cara a cara')} kicker={t('Nosotros vs Rival')} tone="violet">
             <VersusCard report={report} />
           </Collapsible>
-          <Collapsible title="Amenazas y plan de marcajes" kicker="Duelos" tone="rose">
+          <Collapsible title={t('Amenazas y plan de marcajes')} kicker={t('Duelos')} tone="rose">
             <div className="grid min-w-0 gap-3 xl:grid-cols-2">
               <ThreatsCard report={report.opponent} />
               <MarkingPlanCard
@@ -727,10 +743,10 @@ export default function MatchPreparationPanel({
               />
             </div>
           </Collapsible>
-          <Collapsible title="Estado de forma" kicker="Racha y regresos" tone="amber">
+          <Collapsible title={t('Estado de forma')} kicker={t('Racha y regresos')} tone="amber">
             <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-              <FormWatchCard report={report.team} title="Estado de forma propio" />
-              <FormWatchCard report={report.opponent} title="Estado de forma del rival" />
+              <FormWatchCard report={report.team} title={t('Estado de forma propio')} />
+              <FormWatchCard report={report.opponent} title={t('Estado de forma del rival')} />
             </div>
           </Collapsible>
           <p className="rounded-lg border border-white/5 bg-black/10 px-3 py-2 text-[10px] leading-relaxed text-slate-500">

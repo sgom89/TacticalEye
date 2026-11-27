@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FmPlayer } from '../types'
+import { useT } from '../i18n'
 import FullPitchLines, { FIELD_H, FIELD_W } from './FullPitch'
 
 const GRID_X = 42
@@ -56,6 +57,7 @@ export default function HeatMap({
   away: { id: number; name: string }
 }) {
   const withHeat = players.filter((p) => p.heatmap.length > 0)
+  const t = useT()
   const [team, setTeam] = useState<'home' | 'away'>('home')
   const [pid, setPid] = useState<number | null>(null)
 
@@ -74,7 +76,7 @@ export default function HeatMap({
   if (withHeat.length === 0) {
     return (
       <p className="text-sm text-slate-500">
-        FotMob no ofrece mapas de calor para este partido.
+        {t('FotMob no ofrece mapas de calor para este partido.')}
       </p>
     )
   }
@@ -105,7 +107,7 @@ export default function HeatMap({
               </div>
               <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-slate-400">
                 {player.rating != null && (
-                  <span>Nota {player.rating.toFixed(1)}</span>
+                  <span>{t('Nota')} {player.rating.toFixed(1)}</span>
                 )}
                 {player.minutes != null && <span>{player.minutes}′</span>}
               </div>
@@ -181,10 +183,10 @@ export default function HeatMap({
             <FullPitchLines />
           </svg>
           <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
-            <span>Baja intensidad</span>
+            <span>{t('Baja intensidad')}</span>
             <span className="h-2 flex-1 rounded-full bg-gradient-to-r from-blue-600 via-cyan-400 via-green-400 via-yellow-300 to-red-500" />
-            <span>Alta</span>
-            <span className="text-slate-500">{player?.heatmap.length ?? 0} muestras</span>
+            <span>{t('Alta')}</span>
+            <span className="text-slate-500">{player?.heatmap.length ?? 0} {t('muestras')}</span>
           </div>
         </div>
       </div>

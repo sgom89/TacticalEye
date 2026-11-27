@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useT } from '../i18n'
 
 /** Aviso de error con acción opcional para volver a intentar la operación fallida. */
 export default function ErrorNote({
@@ -10,6 +11,7 @@ export default function ErrorNote({
   onRetry?: () => void
   className?: string
 }) {
+  const t = useT()
   return (
     <div
       role="alert"
@@ -22,7 +24,7 @@ export default function ErrorNote({
           onClick={onRetry}
           className="shrink-0 rounded-lg border border-rose-400/40 px-3 py-1.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-400/20"
         >
-          Reintentar
+          {t('Reintentar')}
         </button>
       )}
     </div>

@@ -6,6 +6,7 @@ import CoachModePanel from './components/CoachModePanel'
 import SeasonPanel from './components/SeasonPanel'
 import TeamPanel from './components/TeamPanel'
 import ErrorNote from './components/ErrorNote'
+import { LanguageToggle, useT } from './i18n'
 import { ThemeToggle } from './theme'
 import type { Analysis, Competition, MatchSummary } from './types'
 import { readParam, writeParam } from './urlState'
@@ -28,6 +29,7 @@ interface LoadError {
 }
 
 export default function App() {
+  const t = useT()
   const [mode, setModeState] = useState<Mode>(initialMode)
   const [competitions, setCompetitions] = useState<Competition[]>([])
   const [compIndex, setCompIndex] = useState(0)
@@ -121,12 +123,14 @@ export default function App() {
                 TacticalEye
               </h1>
               <p className="mt-1 text-sm text-slate-400">
-                Datos de partido, tendencias tácticas y análisis histórico para preparar mejor cada
-                encuentro.
+                {t(
+                  'Datos de partido, tendencias tácticas y análisis histórico para preparar mejor cada encuentro.',
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <CollapseControls />
+              <LanguageToggle />
               <ThemeToggle />
             </div>
           </div>
@@ -134,9 +138,9 @@ export default function App() {
           <div className="no-print glass mt-4 inline-flex max-w-full flex-wrap rounded-xl p-1 text-sm">
             {(
               [
-                ['actual', 'Temporada actual'],
-                ['entrenador', 'Modo entrenador'],
-                ['historico', 'Análisis histórico'],
+                ['actual', t('Temporada actual')],
+                ['entrenador', t('Modo entrenador')],
+                ['historico', t('Análisis histórico')],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -206,13 +210,13 @@ export default function App() {
                   <TeamPanel
                     team={analysis.home}
                     color={HOME_COLOR}
-                    role="Local"
+                    role={t('Local')}
                     score={analysis.match.home_score}
                   />
                   <TeamPanel
                     team={analysis.away}
                     color={AWAY_COLOR}
-                    role="Visitante"
+                    role={t('Visitante')}
                     score={analysis.match.away_score}
                   />
                 </div>
@@ -221,16 +225,16 @@ export default function App() {
 
             {!analysis && !error && (
               <div className="mt-10 text-center text-sm text-slate-500">
-                Cargando datos del partido…
+                {t('Cargando datos del partido…')}
               </div>
             )}
           </>
         )}
 
         <footer className="mt-10 text-center text-xs text-slate-600">
-          Temporada actual y modo entrenador: FotMob (partidos, tendencias, formaciones y métricas
-          disponibles) · Análisis histórico: StatsBomb Open Data (eventos con posición, hasta
-          2023/24)
+          {t(
+            'Temporada actual y modo entrenador: FotMob (partidos, tendencias, formaciones y métricas disponibles) · Análisis histórico: StatsBomb Open Data (eventos con posición, hasta 2023/24)',
+          )}
         </footer>
       </div>
     </CollapseProvider>

@@ -15,14 +15,34 @@ import type {
 
 const BASE = '/api'
 
+const LANG_KEY = 'te-lang'
+
+/** Idioma activo: preferencia guardada o el del navegador (igual que el i18n de la UI). */
+function currentLang(): 'es' | 'en' {
+  try {
+    const stored = localStorage.getItem(LANG_KEY)
+    if (stored === 'es' || stored === 'en') return stored
+  } catch {
+    /* sin almacenamiento disponible */
+  }
+  const nav = typeof navigator !== 'undefined' ? navigator.language : 'es'
+  return nav.toLowerCase().startsWith('es') ? 'es' : 'en'
+}
+
+/** Añade `lang` a una ruta del API para que el backend responda en el idioma activo. */
+function withLang(path: string): string {
+  const sep = path.includes('?') ? '&' : '?'
+  return `${path}${sep}lang=${currentLang()}`
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(BASE + path)
+  const res = await fetch(BASE + withLang(path))
   if (!res.ok) throw new Error(`API ${res.status}: ${res.statusText}`)
   return res.json() as Promise<T>
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(BASE + path, {
+  const res = await fetch(BASE + withLang(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -73,7 +93,7 @@ async function streamMatchPlan(
   body: { league: string; season: string; team_id: number; limit: number; force: boolean },
   handlers: MatchPlanStreamHandlers,
 ): Promise<void> {
-  const res = await fetch(`${BASE}/fotmob/match-plan/stream`, {
+  const res = await fetch(`${BASE}${withLang('/fotmob/match-plan/stream')}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -105,7 +125,9 @@ async function streamMatchPlan(
         cached: Boolean(data.cached),
       })
     } else if (sse.event === 'error') {
-      state.failure = String(data.detail ?? 'La IA devolvió un error.')
+      const fallback =
+        currentLang() === 'en' ? 'The AI returned an error.' : 'La IA devolvió un error.'
+      state.failure = String(data.detail ?? fallback)
     }
   }
 

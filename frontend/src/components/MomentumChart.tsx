@@ -1,4 +1,5 @@
 import type { FmMomentumPoint } from '../types'
+import { useT } from '../i18n'
 
 const HOME_COLOR = '#38bdf8'
 const AWAY_COLOR = '#fb7185'
@@ -13,6 +14,7 @@ export default function MomentumChart({
   homeName: string
   awayName: string
 }) {
+  const t = useT()
   if (data.length === 0) return null
 
   const W = data.length
@@ -65,12 +67,12 @@ export default function MomentumChart({
       </svg>
 
       <div className="mt-1 flex justify-between text-[10px] text-slate-500">
-        {ticks.map((t) => (
-          <span key={t}>{t}′</span>
+        {ticks.map((tick) => (
+          <span key={tick}>{tick}′</span>
         ))}
       </div>
       <p className="mt-1 text-[11px] text-slate-500">
-        Quién domina en cada tramo del partido según la presión y las ocasiones.
+        {t('Quién domina en cada tramo del partido según la presión y las ocasiones.')}
       </p>
     </div>
   )

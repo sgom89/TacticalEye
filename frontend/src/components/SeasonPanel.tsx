@@ -11,6 +11,7 @@ import MatchDetail from './MatchDetail'
 import ErrorNote from './ErrorNote'
 import Skeleton from './Skeleton'
 import { readParam, useUrlState, writeParam } from '../urlState'
+import { useT } from '../i18n'
 
 const ACCENT = '#38bdf8'
 
@@ -26,6 +27,7 @@ interface Metric {
 }
 
 function MetricBar({ metric, max }: { metric: Metric; max: number }) {
+  const t = useT()
   const pct = max > 0 ? Math.max(0, Math.min(100, (metric.value / max) * 100)) : 0
   const avgPct = max > 0 ? Math.max(0, Math.min(100, (metric.avg / max) * 100)) : 0
   return (
@@ -34,7 +36,7 @@ function MetricBar({ metric, max }: { metric: Metric; max: number }) {
         <span className="min-w-0 truncate text-slate-400">{metric.label}</span>
         <span className="shrink-0 font-semibold text-white">
           {metric.value}
-          <span className="ml-1 font-normal text-slate-500">(media {metric.avg})</span>
+          <span className="ml-1 font-normal text-slate-500">{t('(media {avg})', { avg: metric.avg })}</span>
         </span>
       </div>
       <div className="relative h-2.5 overflow-hidden rounded-full bg-white/10">
@@ -42,7 +44,7 @@ function MetricBar({ metric, max }: { metric: Metric; max: number }) {
         <div
           className="absolute top-0 h-full w-0.5 bg-slate-300/80"
           style={{ left: `${avgPct}%` }}
-          title="media de la liga"
+          title={t('media de la liga')}
         />
       </div>
     </div>
@@ -50,16 +52,17 @@ function MetricBar({ metric, max }: { metric: Metric; max: number }) {
 }
 
 function TeamProfile({ row, table }: { row: FmTeamRow; table: FmTable }) {
+  const t = useT()
   const avg = table.averages
   const max = (key: keyof FmTeamRow) =>
     Math.max(...table.teams.map((t) => Number(t[key] ?? 0)), 1)
 
   const metrics: Array<{ key: keyof FmTeamRow; label: string }> = [
-    { key: 'pts', label: 'Puntos' },
-    { key: 'gf', label: 'Goles a favor' },
-    { key: 'ga', label: 'Goles en contra' },
-    { key: 'gd', label: 'Diferencia de goles' },
-    { key: 'w', label: 'Victorias' },
+    { key: 'pts', label: t('Puntos') },
+    { key: 'gf', label: t('Goles a favor') },
+    { key: 'ga', label: t('Goles en contra') },
+    { key: 'gd', label: t('Diferencia de goles') },
+    { key: 'w', label: t('Victorias') },
   ]
 
   return (
@@ -68,7 +71,7 @@ function TeamProfile({ row, table }: { row: FmTeamRow; table: FmTable }) {
         <span className="h-3 w-3 rounded-full" style={{ backgroundColor: ACCENT }} />
         <h3 className="min-w-0 truncate text-lg font-bold text-white">{row.team}</h3>
         <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-sm font-semibold text-white">
-          {row.pos}º · {row.pts} pts
+          {t('{pos}º · {pts} pts', { pos: row.pos, pts: row.pts })}
         </span>
       </div>
       <div className="space-y-3">
@@ -95,6 +98,7 @@ interface LoadError {
 
 /** Vista "Temporada actual": clasificación, perfil de equipo y mapa de tiros (FotMob). */
 export default function SeasonPanel() {
+  const t = useT()
   const [comps, setComps] = useState<FmCompetition[]>([])
   const [league, setLeague] = useUrlState('league', '')
   const [season, setSeason] = useUrlState('season', '')
@@ -196,7 +200,7 @@ export default function SeasonPanel() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Liga
+            {t('Liga')}
           </span>
           <select
             value={league}
@@ -218,7 +222,7 @@ export default function SeasonPanel() {
 
         <label className="block">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Temporada
+            {t('Temporada')}
           </span>
           <select
             value={season}
@@ -259,15 +263,15 @@ export default function SeasonPanel() {
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
                   <th className="py-2 pr-2">#</th>
-                  <th className="py-2 pr-2">Equipo</th>
-                  <th className="py-2 pr-2 text-center">PJ</th>
-                  <th className="py-2 pr-2 text-center">G</th>
-                  <th className="py-2 pr-2 text-center">E</th>
-                  <th className="py-2 pr-2 text-center">P</th>
-                  <th className="py-2 pr-2 text-center">GF</th>
-                  <th className="py-2 pr-2 text-center">GC</th>
-                  <th className="py-2 pr-2 text-center">DG</th>
-                  <th className="py-2 text-center">Pts</th>
+                  <th className="py-2 pr-2">{t('Equipo')}</th>
+                  <th className="py-2 pr-2 text-center">{t('PJ')}</th>
+                  <th className="py-2 pr-2 text-center">{t('G', undefined, 'table')}</th>
+                  <th className="py-2 pr-2 text-center">{t('E')}</th>
+                  <th className="py-2 pr-2 text-center">{t('P')}</th>
+                  <th className="py-2 pr-2 text-center">{t('GF')}</th>
+                  <th className="py-2 pr-2 text-center">{t('GC')}</th>
+                  <th className="py-2 pr-2 text-center">{t('DG')}</th>
+                  <th className="py-2 text-center">{t('Pts')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -297,7 +301,7 @@ export default function SeasonPanel() {
               </tbody>
             </table>
             <p className="mt-2 text-[11px] text-slate-500">
-              Pulsa un equipo para ver su perfil y sus partidos.
+              {t('Pulsa un equipo para ver su perfil y sus partidos.')}
             </p>
           </div>
 
@@ -307,11 +311,11 @@ export default function SeasonPanel() {
                 <TeamProfile row={selected} table={table} />
                 <div className="glass min-w-0 overflow-hidden rounded-2xl p-4">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Partidos jugados
+                    {t('Partidos jugados')}
                   </div>
                   <div className="flex gap-2 overflow-x-auto pb-1">
                     {matches.length === 0 && (
-                      <span className="text-sm text-slate-500">Sin partidos jugados.</span>
+                      <span className="text-sm text-slate-500">{t('Sin partidos jugados.')}</span>
                     )}
                     {matches.map((m) => {
                       const active = selectedMatch === m.match_id
@@ -341,7 +345,7 @@ export default function SeasonPanel() {
               </>
             ) : (
               <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-500">
-                Selecciona un equipo de la tabla para ver su perfil y sus partidos.
+                {t('Selecciona un equipo de la tabla para ver su perfil y sus partidos.')}
               </div>
             )}
           </div>
@@ -359,7 +363,7 @@ export default function SeasonPanel() {
             </div>
           ) : (
             <div className="flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-500">
-              Pulsa un partido para ver highlights, estadísticas, jugadores y mapa de tiros.
+              {t('Pulsa un partido para ver highlights, estadísticas, jugadores y mapa de tiros.')}
             </div>
           )}
         </div>

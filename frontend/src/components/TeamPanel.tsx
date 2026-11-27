@@ -1,10 +1,11 @@
 import type { TeamInsights } from '../types'
+import { useT } from '../i18n'
 import PitchSVG from './PitchSVG'
 
 interface TeamPanelProps {
   team: TeamInsights
   color: string
-  role: 'Local' | 'Visitante'
+  role: string
   score: number | null
 }
 
@@ -33,6 +34,7 @@ function ChannelBar({ channel, value, color }: { channel: string; value: number;
 
 /** Panel de un equipo: cabecera, KPIs, reparto por carriles y mapa de posiciones. */
 export default function TeamPanel({ team, color, role, score }: TeamPanelProps) {
+  const t = useT()
   const { channel_share: ch } = team
   return (
     <section className="glass rounded-2xl p-4">
@@ -60,18 +62,18 @@ export default function TeamPanel({ team, color, role, score }: TeamPanelProps) 
       </header>
 
       <div className="mb-3 grid grid-cols-3 gap-2">
-        <Kpi label="Tiros" value={team.shots} />
-        <Kpi label="Goles" value={team.goals} />
+        <Kpi label={t('Tiros')} value={team.shots} />
+        <Kpi label={t('Goles')} value={team.goals} />
         <Kpi label="xG" value={team.xg.toFixed(2)} />
       </div>
 
       <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
-        Último tercio por carril
+        {t('Último tercio por carril')}
       </div>
       <div className="mb-3 space-y-1.5">
-        <ChannelBar channel="Izquierda" value={ch.left} color={color} />
-        <ChannelBar channel="Centro" value={ch.center} color={color} />
-        <ChannelBar channel="Derecha" value={ch.right} color={color} />
+        <ChannelBar channel={t('Izquierda')} value={ch.left} color={color} />
+        <ChannelBar channel={t('Centro')} value={ch.center} color={color} />
+        <ChannelBar channel={t('Derecha')} value={ch.right} color={color} />
       </div>
 
       <PitchSVG positions={team.average_positions} color={color} />

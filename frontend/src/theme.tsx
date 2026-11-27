@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useT } from './i18n'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -75,6 +76,7 @@ const OPTIONS: Array<{ value: ThemeMode; label: string }> = [
 /** Conmutador de tema: claro, oscuro o según el sistema. */
 export function ThemeToggle() {
   const { mode, setMode } = useTheme()
+  const t = useT()
   return (
     <div className="no-print glass inline-flex rounded-xl p-1 text-xs">
       {OPTIONS.map((option) => (
@@ -89,7 +91,7 @@ export function ThemeToggle() {
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          {option.label}
+          {t(option.label)}
         </button>
       ))}
     </div>

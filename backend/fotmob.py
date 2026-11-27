@@ -34,6 +34,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from . import i18n
+
 # Las 5 grandes ligas (mismo slug que FBref -> id de FotMob + nombre a mostrar).
 LEAGUES: dict[str, dict] = {
     "ENG-Premier League": {"id": 47, "name": "Premier League"},
@@ -183,18 +185,30 @@ def _next_data(url: str) -> dict:
         res.raise_for_status()
     except requests.RequestException as error:
         raise FotMobError(
-            f"FotMob no respondió correctamente ({url}). "
-            "Puede ser un fallo temporal; inténtalo de nuevo en unos minutos."
+            i18n.pick(
+                f"FotMob no respondió correctamente ({url}). "
+                "Puede ser un fallo temporal; inténtalo de nuevo en unos minutos.",
+                f"FotMob did not respond correctly ({url}). "
+                "It may be a temporary failure; please try again in a few minutes.",
+            )
         ) from error
     match = _NEXT_DATA.search(res.text)
     if not match:
         raise FotMobError(
-            "FotMob cambió el formato de sus páginas y no se pudieron extraer los datos."
+            i18n.pick(
+                "FotMob cambió el formato de sus páginas y no se pudieron extraer los datos.",
+                "FotMob changed the format of its pages and the data could not be extracted.",
+            )
         )
     try:
         return json.loads(match.group(1))["props"]["pageProps"]
     except (KeyError, ValueError) as error:
-        raise FotMobError("FotMob devolvió datos con un formato inesperado.") from error
+        raise FotMobError(
+            i18n.pick(
+                "FotMob devolvió datos con un formato inesperado.",
+                "FotMob returned data in an unexpected format.",
+            )
+        ) from error
 
 
 @_ttl_cache(maxsize=64, persist=True)
@@ -427,7 +441,7 @@ def _team_player_context(
     alerts = [
         {
             "id": player_id,
-            "name": player.get("name") or f"Jugador {player_id}",
+            "name": player.get("name") or i18n.pick(f"Jugador {player_id}", f"Player {player_id}"),
             **availability.get(player_id, {}),
         }
         for group in squad
@@ -951,7 +965,7 @@ def match_details(match_id: int) -> dict:
             "rating": (potm.get("rating") or {}).get("num"),
         }
 
-    return {
+    return i18n.localize_payload({
         "match_id": match_id,
         "league": general.get("leagueName"),
         "round": general.get("matchRound"),
@@ -973,7 +987,7 @@ def match_details(match_id: int) -> dict:
         "momentum": _momentum(content),
         "attacking_zones": attacking_zones,
         "player_of_the_match": player_of_the_match,
-    }
+    })
 
 
 def _percent_from_text(value: str) -> float | None:
@@ -1075,35 +1089,52 @@ def _pattern_insights(
             {"kind": kind, "title": title, "text": text, "confidence": confidence}
         )
 
-    lane_names = {"left": "izquierdo", "center": "central", "right": "derecho"}
+    lane_names = {
+        "left": i18n.pick("izquierdo", "left"),
+        "center": i18n.pick("central", "central"),
+        "right": i18n.pick("derecho", "right"),
+    }
 
     if sample_count:
         dominant_lane = max(zones, key=zones.get)
         add_insight(
             "attack",
-            "Canal de ataque más utilizado",
-            f"El {lane_names[dominant_lane]} concentra de media el {zones[dominant_lane]:.0f}% "
-            "de la distribución de sus ataques.",
+            i18n.pick("Canal de ataque más utilizado", "Most used attacking channel"),
+            i18n.pick(
+                f"El {lane_names[dominant_lane]} concentra de media el {zones[dominant_lane]:.0f}% "
+                "de la distribución de sus ataques.",
+                f"The {lane_names[dominant_lane]} channel accounts for an average of "
+                f"{zones[dominant_lane]:.0f}% of their attacking distribution.",
+            ),
         )
         possession = averages.get("possession")
         accuracy = averages.get("pass_accuracy")
         if possession is not None and accuracy is not None and possession >= 55 and accuracy >= 82:
             add_insight(
                 "attack",
-                "Perfil de control",
-                f"Combina {possession:.0f}% de posesión con {accuracy:.0f}% de precisión de pase.",
+                i18n.pick("Perfil de control", "Control profile"),
+                i18n.pick(
+                    f"Combina {possession:.0f}% de posesión con {accuracy:.0f}% de precisión de pase.",
+                    f"Combines {possession:.0f}% possession with {accuracy:.0f}% pass accuracy.",
+                ),
             )
         if averages.get("long_balls") is not None and averages["long_balls"] >= 15:
             add_insight(
                 "attack",
-                "Progresión directa",
-                f"Completa {averages['long_balls']:.1f} balones largos por partido de media.",
+                i18n.pick("Progresión directa", "Direct progression"),
+                i18n.pick(
+                    f"Completa {averages['long_balls']:.1f} balones largos por partido de media.",
+                    f"Completes {averages['long_balls']:.1f} accurate long balls per match on average.",
+                ),
             )
         if averages.get("crosses") is not None and averages["crosses"] >= 4:
             add_insight(
                 "attack",
-                "Uso de las bandas",
-                f"Registra {averages['crosses']:.1f} centros precisos por partido de media.",
+                i18n.pick("Uso de las bandas", "Use of the flanks"),
+                i18n.pick(
+                    f"Registra {averages['crosses']:.1f} centros precisos por partido de media.",
+                    f"Registers {averages['crosses']:.1f} accurate crosses per match on average.",
+                ),
             )
         if (
             averages.get("shots_for") is not None
@@ -1113,8 +1144,11 @@ def _pattern_insights(
         ):
             add_insight(
                 "attack",
-                "Volumen de ocasiones",
-                f"Promedia {averages['shots_for']:.1f} tiros y {averages['xg_for']:.2f} xG por partido.",
+                i18n.pick("Volumen de ocasiones", "Volume of chances"),
+                i18n.pick(
+                    f"Promedia {averages['shots_for']:.1f} tiros y {averages['xg_for']:.2f} xG por partido.",
+                    f"Averages {averages['shots_for']:.1f} shots and {averages['xg_for']:.2f} xG per match.",
+                ),
             )
 
         allowed_xg = averages.get("xg_against")
@@ -1122,50 +1156,75 @@ def _pattern_insights(
         if allowed_xg is not None and allowed_shots is not None and allowed_xg <= 1 and allowed_shots <= 10:
             add_insight(
                 "defense",
-                "Limita las ocasiones rivales",
-                f"Concede {allowed_shots:.1f} tiros y {allowed_xg:.2f} xG por partido de media.",
+                i18n.pick("Limita las ocasiones rivales", "Limits rival chances"),
+                i18n.pick(
+                    f"Concede {allowed_shots:.1f} tiros y {allowed_xg:.2f} xG por partido de media.",
+                    f"Concedes {allowed_shots:.1f} shots and {allowed_xg:.2f} xG per match on average.",
+                ),
             )
         elif allowed_xg is not None and allowed_xg >= 1.5:
             add_insight(
                 "defense",
-                "Ocasiones concedidas",
-                f"Los rivales generan {allowed_xg:.2f} xG por partido de media; conviene revisar "
-                "si el daño llega por volumen o por ocasiones de alta calidad.",
+                i18n.pick("Ocasiones concedidas", "Chances conceded"),
+                i18n.pick(
+                    f"Los rivales generan {allowed_xg:.2f} xG por partido de media; conviene revisar "
+                    "si el daño llega por volumen o por ocasiones de alta calidad.",
+                    f"Rivals generate {allowed_xg:.2f} xG per match on average; worth checking "
+                    "whether the damage comes from volume or from high-quality chances.",
+                ),
             )
         defensive_actions = (averages.get("tackles") or 0) + (averages.get("interceptions") or 0)
         if defensive_actions >= 18:
             add_insight(
                 "defense",
-                "Actividad defensiva",
-                f"Promedia {defensive_actions:.1f} entradas e intercepciones por partido; "
-                "la cifra no indica por sí sola en qué altura del campo ocurren.",
+                i18n.pick("Actividad defensiva", "Defensive activity"),
+                i18n.pick(
+                    f"Promedia {defensive_actions:.1f} entradas e intercepciones por partido; "
+                    "la cifra no indica por sí sola en qué altura del campo ocurren.",
+                    f"Averages {defensive_actions:.1f} tackles and interceptions per match; "
+                    "the figure alone does not show at what height of the pitch they happen.",
+                ),
             )
         rival_lane = max(opponent_zones, key=opponent_zones.get)
         add_insight(
             "defense",
-            "Por dónde progresan los rivales",
-            f"Los ataques rivales se concentran más por el carril {lane_names[rival_lane]} "
-            f"({opponent_zones[rival_lane]:.0f}% de media).",
+            i18n.pick("Por dónde progresan los rivales", "Where rivals progress"),
+            i18n.pick(
+                f"Los ataques rivales se concentran más por el carril {lane_names[rival_lane]} "
+                f"({opponent_zones[rival_lane]:.0f}% de media).",
+                f"Rival attacks concentrate most down the {lane_names[rival_lane]} channel "
+                f"({opponent_zones[rival_lane]:.0f}% on average).",
+            ),
         )
 
     if sample_count and (averages.get("yellow_cards") or 0) >= 2.5:
         add_insight(
             "discipline",
-            "Carga de tarjetas",
-            f"Recibe {averages['yellow_cards']:.1f} amarillas por partido de media; revisa "
-            "si se concentran en ciertos jugadores o fases del encuentro.",
+            i18n.pick("Carga de tarjetas", "Card load"),
+            i18n.pick(
+                f"Recibe {averages['yellow_cards']:.1f} amarillas por partido de media; revisa "
+                "si se concentran en ciertos jugadores o fases del encuentro.",
+                f"Receives {averages['yellow_cards']:.1f} yellow cards per match on average; check "
+                "whether they cluster around certain players or phases of the match.",
+            ),
         )
     if sample_count and (averages.get("fouls") or 0) >= 14:
         add_insight(
             "discipline",
-            "Faltas cometidas",
-            f"Promedia {averages['fouls']:.1f} faltas por partido.",
+            i18n.pick("Faltas cometidas", "Fouls committed"),
+            i18n.pick(
+                f"Promedia {averages['fouls']:.1f} faltas por partido.",
+                f"Averages {averages['fouls']:.1f} fouls per match.",
+            ),
         )
     if sample_count and (averages.get("xg_set_play") or 0) >= 0.3:
         add_insight(
             "attack",
-            "Amenaza a balón parado",
-            f"Genera {averages['xg_set_play']:.2f} xG por partido a balón parado.",
+            i18n.pick("Amenaza a balón parado", "Set-piece threat"),
+            i18n.pick(
+                f"Genera {averages['xg_set_play']:.2f} xG por partido a balón parado.",
+                f"Generates {averages['xg_set_play']:.2f} xG per match from set pieces.",
+            ),
         )
 
     return insights
@@ -1292,7 +1351,7 @@ def team_patterns(
     formation_usage.sort(key=lambda row: row["matches"], reverse=True)
     coaches = sorted({row["coach"] for row in observations if row.get("coach")})
 
-    return {
+    return i18n.localize_payload({
         "league": league,
         "season": season,
         "team": {"id": team_id, "name": team_name},
@@ -1310,12 +1369,15 @@ def team_patterns(
         "coaches": coaches,
         "insights": insights,
         "matches": observations,
-        "method_note": (
+        "method_note": i18n.pick(
             "Tendencias cuantitativas, no causalidad. FotMob no proporciona coordenadas "
             "completas de entradas/intercepciones; las zonas defensivas describen por dónde "
-            "atacan los rivales, no dónde se recupera el balón."
+            "atacan los rivales, no dónde se recupera el balón.",
+            "Quantitative trends, not causation. FotMob does not provide full coordinates "
+            "for tackles/interceptions; the defensive zones describe where rivals attack, "
+            "not where the ball is recovered.",
         ),
-    }
+    })
 
 
 def _position_value(player: dict, group: str, label: str, field: str = "value"):
@@ -1375,7 +1437,7 @@ def _lineup_candidate_rows(
                 player_id,
                 {
                     "id": player_id,
-                    "name": player.get("name") or f"Jugador {player_id}",
+                    "name": player.get("name") or i18n.pick(f"Jugador {player_id}", f"Player {player_id}"),
                     "shirt": player.get("shirtNumber"),
                     "usual_position": player.get("usualPlayingPositionId"),
                     "starts": 0,
@@ -1426,7 +1488,7 @@ def _lineup_candidate_rows(
                 player_id,
                 {
                     "id": player_id,
-                    "name": player.get("name") or f"Jugador {player_id}",
+                    "name": player.get("name") or i18n.pick(f"Jugador {player_id}", f"Player {player_id}"),
                     "shirt": player.get("shirtNumber"),
                     "usual_position": None,
                     "starts": 0,
@@ -1885,14 +1947,20 @@ def _lineup_candidate_rows(
             ][:4],
         },
         "availability_alerts": availability_alerts,
-        "method_note": (
+        "method_note": i18n.pick(
             "XI orientativo por titularidades, minutos y valoración recientes. Los minutos suman las "
             "competiciones disponibles de la temporada y las tarjetas son de la competición "
             "seleccionada; la carga reciente usa los "
             "últimos tres partidos disponibles. La valoración reciente, la tendencia, la amenaza "
             "ofensiva y el carril se calculan sobre la muestra analizada y son orientativos. La "
             "sugerencia de descanso es una heurística, no una valoración médica. Una tarjeta o "
-            "amarillas acumuladas no confirman una sanción."
+            "amarillas acumuladas no confirman una sanción.",
+            "Indicative XI based on recent starts, minutes and ratings. Minutes add up the available "
+            "competitions of the season and cards belong to the selected competition; recent load "
+            "uses the last three available matches. Recent rating, trend, attacking threat and "
+            "channel are calculated on the analysed sample and are indicative. The rest suggestion "
+            "is a heuristic, not a medical assessment. A card or accumulated yellows do not confirm "
+            "a suspension.",
         ),
     }
 
@@ -1956,7 +2024,7 @@ def _scouting_profile(
         zones("opponent_attack_zones"),
         sample_count,
     )
-    return {
+    return i18n.localize_payload({
         "league": league,
         "season": season,
         "team": {"id": team_id, "name": team_name},
@@ -1969,7 +2037,7 @@ def _scouting_profile(
         "insights": insights,
         "momentum": _momentum_profile(fixtures, pages, team_id),
         "matches": observations,
-    }
+    })
 
 
 def _next_upcoming_match(all_matches: list[dict], team_id: int) -> dict | None:
@@ -2050,7 +2118,12 @@ def match_preparation(
     all_matches = list_matches(league, season)
     next_match = _next_upcoming_match(all_matches, team_id)
     if next_match is None:
-        raise LookupError("No hay un próximo partido pendiente en el calendario de esta temporada")
+        raise LookupError(
+            i18n.pick(
+                "No hay un próximo partido pendiente en el calendario de esta temporada",
+                "There is no upcoming match left in this season's calendar",
+            )
+        )
     opponent_id = next_match["away_id"] if next_match["home_id"] == team_id else next_match["home_id"]
     opponent_name = next_match["away"] if next_match["home_id"] == team_id else next_match["home"]
     own_name = next_match["home"] if next_match["home_id"] == team_id else next_match["away"]
@@ -2121,7 +2194,7 @@ def match_preparation(
         opponent_alerts,
         opponent_recovery_days,
     )
-    return {
+    return i18n.localize_payload({
         "league": league,
         "season": season,
         "sample_limit": limit,
@@ -2140,15 +2213,15 @@ def match_preparation(
         "team_profile": _scouting_profile(league, season, team_id, own_fixtures, pages),
         "opponent_profile": _scouting_profile(league, season, opponent_id, opponent_fixtures, pages),
         "marking_plan": _marking_plan(own_lineup, opponent_lineup),
-    }
+    })
 
 
-# Grupos de plantilla de FotMob (clave -> etiqueta para mostrar).
+# Grupos de plantilla de FotMob (clave -> etiqueta para mostrar, en es/en).
 _SQUAD_GROUP_LABELS = {
-    "keepers": "Porteros",
-    "defenders": "Defensas",
-    "midfielders": "Centrocampistas",
-    "attackers": "Delanteros",
+    "keepers": ("Porteros", "Goalkeepers"),
+    "defenders": ("Defensas", "Defenders"),
+    "midfielders": ("Centrocampistas", "Midfielders"),
+    "attackers": ("Delanteros", "Forwards"),
 }
 
 
@@ -2191,7 +2264,7 @@ def squad_overview(league: str, season: str, team_id: int) -> dict:
             players.append(
                 {
                     "id": player_id,
-                    "name": member.get("name") or f"Jugador {player_id}",
+                    "name": member.get("name") or i18n.pick(f"Jugador {player_id}", f"Player {player_id}"),
                     "shirt": member.get("shirtNumber"),
                     "position": member.get("positionIdsDesc"),
                     "age": member.get("age"),
@@ -2219,10 +2292,11 @@ def squad_overview(league: str, season: str, team_id: int) -> dict:
         players.sort(
             key=lambda row: (row["season_minutes"] is None, -(row["season_minutes"] or 0))
         )
+        labels = _SQUAD_GROUP_LABELS.get(key)
         groups.append(
             {
                 "key": key,
-                "title": _SQUAD_GROUP_LABELS.get(key, key.title()),
+                "title": i18n.pick(*labels) if labels else key.title(),
                 "players": players,
             }
         )
@@ -2239,7 +2313,7 @@ def squad_overview(league: str, season: str, team_id: int) -> dict:
                 else None
             )
 
-    return {
+    return i18n.localize_payload({
         "league": league,
         "season": season,
         "team": {"id": team_id, "name": team_name},
@@ -2260,10 +2334,14 @@ def squad_overview(league: str, season: str, team_id: int) -> dict:
         ),
         "groups": groups,
         "availability_alerts": alerts,
-        "method_note": (
+        "method_note": i18n.pick(
             "Minutos de temporada sumando las competiciones disponibles; la carga es el "
             "porcentaje respecto al jugador con más minutos del equipo. Las tarjetas son de "
             "la competición seleccionada y por sí solas no confirman una sanción. La "
-            "disponibilidad refleja lo publicado por FotMob y puede cambiar hasta el partido."
+            "disponibilidad refleja lo publicado por FotMob y puede cambiar hasta el partido.",
+            "Season minutes adding up the available competitions; load is the percentage "
+            "relative to the team's most-used player. Cards belong to the selected "
+            "competition and do not confirm a suspension on their own. Availability reflects "
+            "what FotMob publishes and may change up to matchday.",
         ),
-    }
+    })

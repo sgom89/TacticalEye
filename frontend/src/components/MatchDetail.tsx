@@ -1,4 +1,5 @@
 import type { FmMatchDetail, FmPlayer, FmStat, FmZone } from '../types'
+import { useT } from '../i18n'
 import CoachView from './CoachView'
 import Collapsible from './Collapsible'
 import ShotMap, { ShotMapLegend } from './ShotMap'
@@ -52,11 +53,12 @@ function KeyStat({ stat }: { stat: FmStat }) {
 }
 
 function ZoneBar({ label, zone, color }: { label: string; zone: FmZone; color: string }) {
+  const t = useT()
   const total = zone.left + zone.center + zone.right || 1
   const parts: Array<[string, number]> = [
-    ['Izq', (zone.left / total) * 100],
-    ['Cen', (zone.center / total) * 100],
-    ['Der', (zone.right / total) * 100],
+    [t('Izq'), (zone.left / total) * 100],
+    [t('Cen'), (zone.center / total) * 100],
+    [t('Der'), (zone.right / total) * 100],
   ]
   return (
     <div>
@@ -81,6 +83,7 @@ function ZoneBar({ label, zone, color }: { label: string; zone: FmZone; color: s
 }
 
 function PlayerTable({ title, color, players }: { title: string; color: string; players: FmPlayer[] }) {
+  const t = useT()
   return (
     <div className="surface min-w-0 rounded-2xl border border-white/10 p-4">
       <div className="mb-3 flex items-center gap-2">
@@ -91,13 +94,13 @@ function PlayerTable({ title, color, players }: { title: string; color: string; 
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wide text-slate-400">
-              <th className="py-1.5 pr-2">Jugador</th>
-              <th className="py-1.5 pr-2 text-center">Nota</th>
-              <th className="py-1.5 pr-2 text-center">Min</th>
-              <th className="py-1.5 pr-2 text-center">G</th>
-              <th className="py-1.5 pr-2 text-center">A</th>
-              <th className="py-1.5 pr-2 text-center">Pases</th>
-              <th className="py-1.5 text-center">% Pases</th>
+              <th className="py-1.5 pr-2">{t('Jugador')}</th>
+              <th className="py-1.5 pr-2 text-center">{t('Nota')}</th>
+              <th className="py-1.5 pr-2 text-center">{t('Min')}</th>
+              <th className="py-1.5 pr-2 text-center">{t('G', undefined, 'player')}</th>
+              <th className="py-1.5 pr-2 text-center">{t('A')}</th>
+              <th className="py-1.5 pr-2 text-center">{t('Pases')}</th>
+              <th className="py-1.5 text-center">{t('% Pases')}</th>
             </tr>
           </thead>
           <tbody>
@@ -106,7 +109,7 @@ function PlayerTable({ title, color, players }: { title: string; color: string; 
                 <td className="py-1.5 pr-2 font-medium text-white">
                   {p.shirt ? <span className="mr-1 text-slate-500">{p.shirt}</span> : null}
                   {p.name}
-                  {p.is_gk ? <span className="ml-1 text-[10px] text-amber-300">POR</span> : null}
+                  {p.is_gk ? <span className="ml-1 text-[10px] text-amber-300">{t('POR')}</span> : null}
                 </td>
                 <td className="py-1.5 pr-2 text-center font-bold text-emerald-300">
                   {p.rating != null ? p.rating.toFixed(1) : '–'}
@@ -133,14 +136,16 @@ function PlayerTable({ title, color, players }: { title: string; color: string; 
 
 /** Ficha completa de un partido: highlights, estadísticas, jugadores, zonas y mapa de tiros. */
 export default function MatchDetail({ data }: { data: FmMatchDetail }) {
+  const t = useT()
   const { home, away, info } = data
   const stats = data.team_stats
   const keyTitles = ['Ball possession', 'Total shots', 'Shots on target', 'Expected goals', 'Accurate passes']
   const keyStats = keyTitles
-    .map((t) => findStat(stats, t))
+    .map((title) => findStat(stats, title))
     .filter((s): s is FmStat => Boolean(s))
 
-  const restGroups = Array.from(new Set(stats.map((s) => s.group ?? 'Estadísticas')))
+  const statsGroupLabel = t('Estadísticas')
+  const restGroups = Array.from(new Set(stats.map((s) => s.group ?? statsGroupLabel)))
   const homePlayers = data.players.filter((p) => p.team_id === home.id)
   const awayPlayers = data.players.filter((p) => p.team_id === away.id)
 
@@ -166,13 +171,13 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
         <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-400">
           {info.date && <span>{fmtDateTime(info.date)}</span>}
           {info.stadium && <span>{info.stadium}{info.city ? ` (${info.city})` : ''}</span>}
-          {info.referee && <span>Árbitro: {info.referee}</span>}
-          {info.attendance != null && <span>Asistencia: {info.attendance}</span>}
+          {info.referee && <span>{t('Árbitro:')} {info.referee}</span>}
+          {info.attendance != null && <span>{t('Asistencia:')} {info.attendance}</span>}
           {data.weather && (
             <span>
               {data.weather.description}
               {data.weather.temperature != null ? ` · ${data.weather.temperature}°C` : ''}
-              {data.weather.wind != null ? ` · viento ${data.weather.wind} km/h` : ''}
+              {data.weather.wind != null ? ` · ${t('viento')} ${data.weather.wind} km/h` : ''}
             </span>
           )}
         </div>
@@ -180,7 +185,7 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
 
       {/* Highlights + MVP */}
       {(data.highlights || data.player_of_the_match) && (
-        <Collapsible title="Highlights y MVP" kicker="Resumen" tone="rose">
+        <Collapsible title={t('Highlights y MVP')} kicker={t('Resumen')} tone="rose">
           <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {data.highlights && (
               <a
@@ -192,7 +197,7 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
                 {data.highlights.image ? (
                   <img
                     src={data.highlights.image}
-                    alt="Highlights"
+                    alt={t('Highlights')}
                     className="h-44 w-full object-cover opacity-80 transition group-hover:opacity-100"
                   />
                 ) : (
@@ -204,14 +209,14 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
                   </span>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-sm font-semibold text-white">
-                  Highlights del partido
+                  {t('Highlights del partido')}
                 </div>
               </a>
             )}
             {data.player_of_the_match && (
               <div className="flex flex-col justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4">
                 <div className="text-[11px] uppercase tracking-wide text-amber-300">
-                  MVP del partido
+                  {t('MVP del partido')}
                 </div>
                 <div className="mt-1 text-lg font-bold text-white">
                   {data.player_of_the_match.name}
@@ -230,7 +235,7 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
 
       {/* Estadísticas clave */}
       {keyStats.length > 0 && (
-        <Collapsible title="Estadísticas clave" kicker="Datos del partido" tone="emerald">
+        <Collapsible title={t('Estadísticas clave')} kicker={t('Datos del partido')} tone="emerald">
           <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-5">
             {keyStats.map((s) => (
               <KeyStat key={s.key} stat={s} />
@@ -241,14 +246,14 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
 
       {/* Estadísticas comparadas */}
       {stats.length > 0 && (
-        <Collapsible title="Estadísticas comparadas" kicker="Comparativa" tone="emerald">
+        <Collapsible title={t('Estadísticas comparadas')} kicker={t('Comparativa')} tone="emerald">
           <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-xs">
             <span className="flex min-w-0 items-center gap-2 truncate font-semibold" style={{ color: HOME_COLOR }}>
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: HOME_COLOR }} />
               <span className="truncate">{home.name}</span>
             </span>
             <span className="font-semibold uppercase tracking-wide text-slate-400">
-              Estadísticas
+              {t('Estadísticas')}
             </span>
             <span className="flex min-w-0 items-center justify-end gap-2 truncate font-semibold" style={{ color: AWAY_COLOR }}>
               <span className="truncate">{away.name}</span>
@@ -256,7 +261,7 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
             </span>
           </div>
           {restGroups.map((group) => {
-            const rows = stats.filter((s) => (s.group ?? 'Estadísticas') === group)
+            const rows = stats.filter((s) => (s.group ?? statsGroupLabel) === group)
             return (
               <div key={group} className="mt-3">
                 <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -275,7 +280,7 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
 
       {/* Zonas de ataque */}
       {data.attacking_zones && (
-        <Collapsible title="Zonas de ataque" kicker="Reparto por carril" tone="cyan">
+        <Collapsible title={t('Zonas de ataque')} kicker={t('Reparto por carril')} tone="cyan">
           <div className="grid gap-3 sm:grid-cols-2">
             <ZoneBar label={home.name} zone={data.attacking_zones.home} color={HOME_COLOR} />
             <ZoneBar label={away.name} zone={data.attacking_zones.away} color={AWAY_COLOR} />
@@ -286,8 +291,8 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
       {/* Mapa de tiros */}
       {data.shots.length > 0 && (
         <Collapsible
-          title="Mapa de tiros y xG"
-          kicker="Disparos"
+          title={t('Mapa de tiros y xG')}
+          kicker={t('Disparos')}
           tone="cyan"
           actions={<ShotMapLegend />}
         >
@@ -297,7 +302,7 @@ export default function MatchDetail({ data }: { data: FmMatchDetail }) {
 
       {/* Jugadores */}
       {data.players.length > 0 && (
-        <Collapsible title="Estadísticas de jugadores" kicker="Plantillas" tone="emerald">
+        <Collapsible title={t('Estadísticas de jugadores')} kicker={t('Plantillas')} tone="emerald">
           <div className="grid min-w-0 gap-4 lg:grid-cols-2">
             <PlayerTable title={home.name} color={HOME_COLOR} players={homePlayers} />
             <PlayerTable title={away.name} color={AWAY_COLOR} players={awayPlayers} />

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -34,9 +35,25 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import ai, analytics, data, fotmob
+from . import ai, analytics, data, fotmob, i18n
 
 app = FastAPI(title="TacticalEye API", version="0.1.0")
+
+
+class LanguageMiddleware:
+    """Fija el idioma de la petición (parámetro `lang`: es|en) antes de atenderla."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http":
+            query = parse_qs(scope.get("query_string", b"").decode("latin-1"))
+            i18n.set_lang((query.get("lang") or [None])[0])
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(LanguageMiddleware)
 
 # El frontend de desarrollo vive en otro puerto (Vite). Orígenes configurables por env.
 _origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
@@ -82,7 +99,10 @@ def matches(
 def analysis(competition_id: int, season_id: int, match_id: int) -> dict:
     row = data.get_match_row(competition_id, season_id, match_id)
     if row is None:
-        raise HTTPException(status_code=404, detail="Partido no encontrado")
+        raise HTTPException(
+            status_code=404,
+            detail=i18n.pick("Partido no encontrado", "Match not found"),
+        )
 
     events = data.get_events(match_id)
     nicknames = data.nickname_map(data.get_lineups(match_id))
@@ -142,7 +162,13 @@ def fotmob_match_preparation(
     table = fotmob.table(league, season)
     team_ids = {row["team_id"] for row in table["teams"]}
     if team_id not in team_ids:
-        raise HTTPException(status_code=404, detail="Equipo no encontrado en la competición")
+        raise HTTPException(
+            status_code=404,
+            detail=i18n.pick(
+                "Equipo no encontrado en la competición",
+                "Team not found in the competition",
+            ),
+        )
     try:
         return fotmob.match_preparation(league, season, team_id, limit)
     except LookupError as error:
@@ -154,7 +180,13 @@ def fotmob_squad_overview(league: str, season: str, team_id: int) -> dict:
     table = fotmob.table(league, season)
     team_ids = {row["team_id"] for row in table["teams"]}
     if team_id not in team_ids:
-        raise HTTPException(status_code=404, detail="Equipo no encontrado en la competición")
+        raise HTTPException(
+            status_code=404,
+            detail=i18n.pick(
+                "Equipo no encontrado en la competición",
+                "Team not found in the competition",
+            ),
+        )
     return fotmob.squad_overview(league, season, team_id)
 
 
@@ -177,7 +209,13 @@ def _match_preparation_from_request(request: MatchPlanRequest) -> dict:
     table = fotmob.table(request.league, request.season)
     team_ids = {row["team_id"] for row in table["teams"]}
     if request.team_id not in team_ids:
-        raise HTTPException(status_code=404, detail="Equipo no encontrado en la competición")
+        raise HTTPException(
+            status_code=404,
+            detail=i18n.pick(
+                "Equipo no encontrado en la competición",
+                "Team not found in the competition",
+            ),
+        )
     try:
         return fotmob.match_preparation(
             request.league, request.season, request.team_id, request.limit

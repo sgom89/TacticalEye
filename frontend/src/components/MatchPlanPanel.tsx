@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api } from '../api'
 import type { AiStatus } from '../types'
+import { useT } from '../i18n'
 import Collapsible from './Collapsible'
 import ErrorNote from './ErrorNote'
 
@@ -73,6 +74,7 @@ export default function MatchPlanPanel({
   team: { team_id: number; team: string }
   limit: number
 }) {
+  const t = useT()
   const [ai, setAi] = useState<AiStatus | null>(null)
   const [phase, setPhase] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const [plan, setPlan] = useState('')
@@ -136,14 +138,35 @@ export default function MatchPlanPanel({
 
   return (
     <Collapsible
-      title="Plan de partido con IA"
-      kicker="Estrategia del analista"
+      title={t('Plan de partido con IA')}
+      kicker={t('Estrategia del analista')}
       tone="violet"
-      subtitle="El analista IA lee los patrones de tu equipo y del rival ya calculados y propone una estrategia para el partido. Solo interpreta los datos disponibles; no inventa cifras."
+      subtitle={t('El analista IA lee los patrones de tu equipo y del rival ya calculados y propone una estrategia para el partido. Solo interpreta los datos disponibles; no inventa cifras.')}
       meta={
-        <span className="mt-2 inline-flex rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-semibold text-slate-400">
-          {meta?.model ?? ai?.model ?? 'modelo local'}
-        </span>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-semibold text-slate-400">
+            {meta?.model ?? ai?.model ?? t('modelo local')}
+          </span>
+          <span
+            className="inline-flex items-center gap-1 rounded bg-amber-300/10 px-1.5 py-0.5 text-[9px] font-semibold text-amber-200/90"
+            title={t('Esta función usa un modelo de IA local (Ollama): solo funciona cuando ejecutas la app en tu propio equipo, no en la versión publicada en la web.')}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-2.5 w-2.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="12" rx="2" />
+              <path d="M8 20h8M12 16v4" />
+            </svg>
+            {t('Solo en tu ordenador con Ollama')}
+          </span>
+        </div>
       }
       actions={
         <button
@@ -152,24 +175,24 @@ export default function MatchPlanPanel({
           disabled={phase === 'loading' || aiUnavailable}
           className="no-print rounded-xl border border-violet-400/30 bg-violet-400/10 px-3 py-2 text-xs font-semibold text-violet-100 transition hover:bg-violet-400/20 disabled:opacity-50"
         >
-          {phase === 'loading' ? 'Redactando…' : plan ? 'Volver a generar' : 'Generar plan de partido'}
+          {phase === 'loading' ? t('Redactando…') : plan ? t('Volver a generar') : t('Generar plan de partido')}
         </button>
       }
     >
       {aiUnavailable && (
         <p className="rounded-lg border border-amber-300/15 bg-amber-300/[0.04] px-3 py-2 text-[11px] leading-relaxed text-amber-100/80">
-          La IA local (Ollama) no está disponible. Ábrela en tu equipo y recarga la página.
-          {ai && !ai.model_installed ? ` Instala el modelo con: ollama pull ${ai.model}` : ''}
+          {t('La IA local (Ollama) no está disponible. Ábrela en tu equipo y recarga la página.')}
+          {ai && !ai.model_installed ? ` ${t('Instala el modelo con: ollama pull {model}', { model: ai.model })}` : ''}
         </p>
       )}
       {phase === 'loading' && !plan && (
         <div className="surface rounded-lg border border-white/10 px-4 py-6 text-center text-sm text-violet-200">
-          Preparando los datos y redactando el plan… El texto aparecerá aquí según se genere.
+          {t('Preparando los datos y redactando el plan… El texto aparecerá aquí según se genere.')}
         </div>
       )}
       {error && (
         <ErrorNote onRetry={() => void generate(plan.length > 0)}>
-          No se pudo generar el plan: {error}
+          {t('No se pudo generar el plan: {error}', { error })}
         </ErrorNote>
       )}
       {plan && (
@@ -181,9 +204,9 @@ export default function MatchPlanPanel({
           {phase !== 'loading' && meta && (
             <p className="mt-3 border-t border-white/5 pt-2 text-[10px] text-slate-500">
               {meta.cached
-                ? 'Recuperado de la caché, sin volver a generar'
-                : `Generado con ${meta.model} · ${(meta.elapsed / 1000).toFixed(1)} s`}{' '}
-              · borrador automático a partir de los datos; revísalo antes de usarlo.
+                ? t('Recuperado de la caché, sin volver a generar')
+                : t('Generado con {model} · {seconds} s', { model: meta.model, seconds: (meta.elapsed / 1000).toFixed(1) })}{' '}
+              {t('· borrador automático a partir de los datos; revísalo antes de usarlo.')}
             </p>
           )}
         </div>

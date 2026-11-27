@@ -1,4 +1,5 @@
 import type { FmMatchDetail, FmShot } from '../types'
+import { useT } from '../i18n'
 
 // Media campo (mitad de ataque). Coordenadas base tipo StatsBomb (60 x 80) con
 // la portería a la derecha; se escalan las de FotMob (0-100) a este sistema.
@@ -29,6 +30,7 @@ function HalfPitch({
   color: string
   shots: FmShot[]
 }) {
+  const t = useT()
   // Los goles se dibujan al final para que queden por encima del resto.
   const ordered = [...shots].sort((a, b) => Number(a.event === 'Goal') - Number(b.event === 'Goal'))
 
@@ -40,7 +42,7 @@ function HalfPitch({
           {name}
         </span>
         <span className="text-slate-300">
-          {goals} <span className="text-slate-500">goles</span> · {xg.toFixed(2)}{' '}
+          {goals} <span className="text-slate-500">{t('goles')}</span> · {xg.toFixed(2)}{' '}
           <span className="text-slate-500">xG</span>
         </span>
       </div>
@@ -49,7 +51,7 @@ function HalfPitch({
         viewBox={`${-PAD} ${-PAD} ${W + PAD * 2} ${H + PAD * 2}`}
         className="w-full h-auto select-none"
         role="img"
-        aria-label={`Mapa de tiros de ${name}`}
+        aria-label={t('Mapa de tiros de {name}', { name })}
       >
         <defs>
           <linearGradient id={`grass-${color.replace('#', '')}`} x1="0" y1="0" x2="0" y2="1">
@@ -106,11 +108,12 @@ function HalfPitch({
 
 /** Leyenda de colores del mapa de tiros (se coloca en la cabecera del desplegable). */
 export function ShotMapLegend() {
+  const t = useT()
   const items: Array<[string, string]> = [
-    ['#34d399', 'Gol'],
-    ['#38bdf8', 'A puerta'],
-    ['#94a3b8', 'Bloqueado'],
-    ['#64748b', 'Fuera'],
+    ['#34d399', t('Gol')],
+    ['#38bdf8', t('A puerta')],
+    ['#94a3b8', t('Bloqueado')],
+    ['#64748b', t('Fuera', undefined, 'shot')],
   ]
   return (
     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
@@ -126,6 +129,7 @@ export function ShotMapLegend() {
 
 /** Mapa de tiros con xG por equipo (datos de FotMob). El tamaño del punto crece con el xG. */
 export default function ShotMap({ data }: { data: FmMatchDetail }) {
+  const t = useT()
   const home = data.shots.filter((s) => s.team === 'home')
   const away = data.shots.filter((s) => s.team === 'away')
 
@@ -149,7 +153,7 @@ export default function ShotMap({ data }: { data: FmMatchDetail }) {
       </div>
       {data.shots.length === 0 && (
         <p className="mt-2 text-center text-sm text-slate-500">
-          Sin datos de tiros para este partido.
+          {t('Sin datos de tiros para este partido.')}
         </p>
       )}
     </>

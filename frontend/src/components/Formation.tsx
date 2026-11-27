@@ -1,4 +1,5 @@
 import type { FmLineupSide } from '../types'
+import { useT } from '../i18n'
 import FullPitchLines, { FIELD_H, FIELD_W } from './FullPitch'
 
 const HOME_COLOR = '#38bdf8'
@@ -62,6 +63,7 @@ export default function Formation({
   homeName: string
   awayName: string
 }) {
+  const t = useT()
   return (
     <>
       <div className="mb-2 grid grid-cols-2 gap-2 text-xs">
@@ -70,14 +72,14 @@ export default function Formation({
           <span className="rounded bg-sky-400/15 px-1.5 py-0.5 font-semibold text-sky-300">
             {home.formation ?? '—'}
           </span>
-          {home.coach && <div className="text-slate-500">Entrenador: {home.coach}</div>}
+          {home.coach && <div className="text-slate-500">{t('Entrenador:')} {home.coach}</div>}
         </div>
         <div className="text-right">
           <span className="rounded bg-rose-400/15 px-1.5 py-0.5 font-semibold text-rose-300">
             {away.formation ?? '—'}
           </span>{' '}
           <span className="font-semibold text-white">{awayName}</span>
-          {away.coach && <div className="text-slate-500">Entrenador: {away.coach}</div>}
+          {away.coach && <div className="text-slate-500">{t('Entrenador:')} {away.coach}</div>}
         </div>
       </div>
 
@@ -98,7 +100,7 @@ export default function Formation({
       </svg>
 
       <p className="mt-2 text-[11px] text-slate-500">
-        Pasa el cursor sobre un jugador para ver su nombre y valoración. Color según nota.
+        {t('Pasa el cursor sobre un jugador para ver su nombre y valoración. Color según nota.')}
       </p>
     </>
   )

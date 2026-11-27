@@ -1,26 +1,28 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { FmSquadOverview, FmSquadPlayer } from '../types'
+import { useT } from '../i18n'
 import Collapsible from './Collapsible'
 import ErrorNote from './ErrorNote'
 import Skeleton from './Skeleton'
 
-function availabilityChip(player: FmSquadPlayer) {
+function availabilityChip(t: ReturnType<typeof useT>, player: FmSquadPlayer) {
   const status = player.availability.status
   if (status === 'injury_reported') {
-    return { label: 'Lesión', tone: 'amber' as const }
+    return { label: t('Lesión'), tone: 'amber' as const }
   }
   if (status === 'suspension_reported') {
-    return { label: 'Suspensión', tone: 'rose' as const }
+    return { label: t('Suspensión'), tone: 'rose' as const }
   }
   if (status !== 'available' && status !== 'unknown') {
-    return { label: player.availability.reason || 'Baja', tone: 'amber' as const }
+    return { label: player.availability.reason || t('Baja'), tone: 'amber' as const }
   }
   return null
 }
 
 function PlayerRow({ player }: { player: FmSquadPlayer }) {
-  const chip = availabilityChip(player)
+  const t = useT()
+  const chip = availabilityChip(t, player)
   const load = player.load_index
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-white/5 py-2 last:border-b-0">
@@ -48,18 +50,18 @@ function PlayerRow({ player }: { player: FmSquadPlayer }) {
           )}
         </div>
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 pl-7 text-[10px] tabular-nums text-slate-500">
-          <span>{player.season_minutes != null ? `${player.season_minutes} min` : 'Sin minutos'}</span>
-          <span>{player.appearances} partidos</span>
-          <span>{player.average_minutes.toFixed(0)} min/partido</span>
+          <span>{player.season_minutes != null ? t('{n} min', { n: player.season_minutes }) : t('Sin minutos')}</span>
+          <span>{t('{n} partidos', { n: player.appearances })}</span>
+          <span>{t('{n} min/partido', { n: player.average_minutes.toFixed(0) })}</span>
           <span className={player.yellow_cards >= 4 ? 'text-amber-200' : ''}>
-            {player.yellow_cards} amarillas
+            {t('{n} amarillas', { n: player.yellow_cards })}
           </span>
-          {player.red_cards > 0 && <span className="text-rose-300">{player.red_cards} rojas</span>}
+          {player.red_cards > 0 && <span className="text-rose-300">{t('{n} rojas', { n: player.red_cards })}</span>}
         </div>
       </div>
       <div className="w-24 shrink-0 text-right">
         <div className="text-[10px] tabular-nums text-slate-400">
-          {load != null ? `${load}% carga` : '—'}
+          {load != null ? t('{n}% carga', { n: load }) : '—'}
         </div>
         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
           <div
@@ -85,6 +87,7 @@ export default function SquadPanel({
   season: string
   team: { team_id: number; team: string }
 }) {
+  const t = useT()
   const requestKey = `${league}|${season}|${team.team_id}`
   const [result, setResult] = useState<{
     key: string
@@ -129,22 +132,24 @@ export default function SquadPanel({
 
   return (
     <Collapsible
-      title="Panel de mi plantilla"
-      kicker="Disponibilidad y carga"
+      title={t('Panel de mi plantilla')}
+      kicker={t('Disponibilidad y carga')}
       tone="cyan"
-      subtitle="Minutos de temporada, carga relativa, tarjetas y bajas de toda la plantilla para decidir quién necesita descanso o menos minutos."
+      subtitle={t('Minutos de temporada, carga relativa, tarjetas y bajas de toda la plantilla para decidir quién necesita descanso o menos minutos.')}
       meta={
         report ? (
           <span className="mt-2 inline-flex flex-col rounded-lg border border-white/10 bg-black/10 px-3 py-2 text-left">
             <span className="text-[10px] uppercase tracking-wide text-slate-500">
-              {report.matches_played} partidos jugados
+              {t('{n} partidos jugados', { n: report.matches_played })}
             </span>
             <span className="mt-0.5 text-sm font-semibold text-white">
               {report.team.name}
             </span>
             {unavailable.length > 0 && (
               <span className="mt-0.5 text-[10px] text-amber-200">
-                {unavailable.length} jugador{unavailable.length > 1 ? 'es' : ''} de baja
+                {unavailable.length === 1
+                  ? t('1 jugador de baja')
+                  : t('{n} jugadores de baja', { n: unavailable.length })}
               </span>
             )}
           </span>
@@ -158,7 +163,7 @@ export default function SquadPanel({
         </div>
       )}
       {error && (
-        <ErrorNote onRetry={retry}>No se pudo cargar la plantilla: {error}</ErrorNote>
+        <ErrorNote onRetry={retry}>{t('No se pudo cargar la plantilla: {error}', { error })}</ErrorNote>
       )}
 
       {report && (
@@ -167,9 +172,9 @@ export default function SquadPanel({
             <div className="space-y-1 rounded-lg border border-amber-300/15 bg-amber-300/[0.04] p-2">
               {unavailable.map((player) => (
                 <p key={player.id} className="text-[10px] leading-relaxed text-amber-100/80">
-                  <strong>{player.name}:</strong> {player.availability.reason || 'estado reportado'}
+                  <strong>{player.name}:</strong> {player.availability.reason || t('estado reportado')}
                   {player.availability.expected_return
-                    ? ` · regreso previsto ${player.availability.expected_return}`
+                    ? ` · ${t('regreso previsto')} ${player.availability.expected_return}`
                     : ''}
                 </p>
               ))}

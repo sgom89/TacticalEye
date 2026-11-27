@@ -1,4 +1,5 @@
 import type { PlayerPos } from '../types'
+import { useT } from '../i18n'
 
 interface PitchSVGProps {
   positions: PlayerPos[]
@@ -11,12 +12,13 @@ const PAD = 8
 
 /** Campo de fútbol en SVG (coordenadas StatsBomb 120x80) con la posición media de cada jugador. */
 export default function PitchSVG({ positions, color }: PitchSVGProps) {
+  const t = useT()
   return (
     <svg
       viewBox={`${-PAD} ${-PAD} ${W + PAD * 2} ${H + PAD * 2}`}
       className="w-full h-auto select-none"
       role="img"
-      aria-label="Mapa de posiciones medias"
+      aria-label={t('Mapa de posiciones medias')}
     >
       <defs>
         <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">

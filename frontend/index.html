@@ -12,8 +12,19 @@
     />
     <title>TacticalEye — Análisis táctico</title>
     <script>
-      // Aplica el tema antes de pintar para evitar parpadeos.
+      // Aplica el idioma y el tema antes de pintar para evitar parpadeos.
       (function () {
+        try {
+          var lang = localStorage.getItem('te-lang')
+          if (lang !== 'es' && lang !== 'en') {
+            lang = (navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en'
+          }
+          document.documentElement.lang = lang
+          document.title =
+            lang === 'es' ? 'TacticalEye — Análisis táctico' : 'TacticalEye — Tactical analysis'
+        } catch (e) {
+          /* sin almacenamiento disponible */
+        }
         try {
           var mode = localStorage.getItem('te-theme') || 'system'
           var dark =

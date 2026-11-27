@@ -12,6 +12,7 @@ import SquadPanel from './SquadPanel'
 import ErrorNote from './ErrorNote'
 import Skeleton from './Skeleton'
 import { readParam, useUrlState, writeParam } from '../urlState'
+import { useT } from '../i18n'
 
 function currentSeason(comps: FmCompetition[], league: string) {
   return comps.find((item) => item.league === league && item.current)?.season
@@ -25,6 +26,7 @@ interface LoadError {
 }
 
 export default function CoachModePanel() {
+  const t = useT()
   const [competitions, setCompetitions] = useState<FmCompetition[]>([])
   const [league, setLeague] = useUrlState('league', '')
   const [season, setSeason] = useUrlState('season', '')
@@ -118,7 +120,7 @@ export default function CoachModePanel() {
   }, [])
 
   const record = team
-    ? `${team.w}V · ${team.d}E · ${team.l}D`
+    ? t('{w}V · {d}E · {l}D', { w: team.w, d: team.d, l: team.l })
     : ''
 
   return (
@@ -127,19 +129,18 @@ export default function CoachModePanel() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-              Espacio de análisis táctico
+              {t('Espacio de análisis táctico')}
             </div>
-            <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">Modo entrenador</h2>
+            <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">{t('Modo entrenador')}</h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
-              Detecta tendencias de ataque, comportamiento defensivo, estructuras usadas y disciplina
-              a partir de partidos reales. Elige equipo y periodo para construir el informe.
+              {t('Detecta tendencias de ataque, comportamiento defensivo, estructuras usadas y disciplina a partir de partidos reales. Elige equipo y periodo para construir el informe.')}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {team && table && (
               <div className="surface rounded-xl border border-white/10 px-3 py-2 text-right">
                 <div className="text-sm font-bold text-white">{team.pos}. {team.team}</div>
-                <div className="text-[11px] text-slate-400">{record} · {team.pts} pts</div>
+                <div className="text-[11px] text-slate-400">{t('{record} · {pts} pts', { record, pts: team.pts })}</div>
               </div>
             )}
             {team && (
@@ -148,7 +149,7 @@ export default function CoachModePanel() {
                 onClick={() => window.print()}
                 className="no-print rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2.5 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-400/20"
               >
-                Exportar informe (PDF)
+                {t('Exportar informe (PDF)')}
               </button>
             )}
           </div>
@@ -156,7 +157,7 @@ export default function CoachModePanel() {
 
         <div className="grid min-w-0 gap-3 md:grid-cols-3">
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Competición</span>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('Competición')}</span>
             <select
               value={league}
               disabled={loadingCompetitions || leagues.length === 0}
@@ -175,7 +176,7 @@ export default function CoachModePanel() {
             </select>
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Temporada</span>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('Temporada')}</span>
             <select
               value={season}
               disabled={seasons.length === 0}
@@ -190,7 +191,7 @@ export default function CoachModePanel() {
             </select>
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Equipo</span>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('Equipo')}</span>
             <select
               value={team?.team_id ?? ''}
               disabled={!table || loadingTable}
@@ -203,7 +204,7 @@ export default function CoachModePanel() {
               {table?.teams.map((row) => (
                 <option key={row.team_id} value={row.team_id}>{row.pos}. {row.team}</option>
               ))}
-              {!table && <option value="">Cargando equipos…</option>}
+              {!table && <option value="">{t('Cargando equipos…')}</option>}
             </select>
           </label>
         </div>
@@ -211,10 +212,10 @@ export default function CoachModePanel() {
         {table && team && (
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
             {[
-              ['Partidos', team.played],
-              ['Goles a favor', team.gf],
-              ['Goles concedidos', team.ga],
-              ['Diferencia', team.gd > 0 ? `+${team.gd}` : team.gd],
+              [t('Partidos'), team.played],
+              [t('Goles a favor'), team.gf],
+              [t('Goles concedidos'), team.ga],
+              [t('Diferencia'), team.gd > 0 ? `+${team.gd}` : team.gd],
             ].map(([title, value]) => (
               <div key={title} className="surface rounded-lg border border-white/5 px-3 py-2">
                 <span className="text-slate-500">{title}</span>
