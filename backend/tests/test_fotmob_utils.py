@@ -7,6 +7,8 @@ emparejamiento de marcajes.
 
 from __future__ import annotations
 
+import base64
+import json
 from datetime import date, timedelta
 
 from backend import fotmob
@@ -239,6 +241,27 @@ def test_marking_plan_por_el_centro_prefiere_medio_con_mas_indice():
     }
     plan = fotmob._marking_plan(own, opponent)
     assert plan[0]["marker"] == "MC"
+
+
+# --- Firma de las llamadas a la API interna (x-mas) --------------------------
+
+def test_xmas_header_firma_la_ruta_con_su_query(monkeypatch):
+    monkeypatch.setattr(fotmob.time, "time", lambda: 1700000000.0)
+    token = fotmob._xmas_header("https://www.fotmob.com/api/data/heatmap/match/1/heatmaps?x=1")
+    data = json.loads(base64.b64decode(token))
+    assert data["body"]["url"] == "/api/data/heatmap/match/1/heatmaps?x=1"
+    assert data["body"]["code"] == 1700000000000
+    assert data["body"]["foo"] == fotmob._XMAS_FOO
+    assert data["signature"] == "432B48052690CC449D0D9A718ABBB9CD"
+
+
+def test_xmas_header_reproduce_una_firma_real_de_fotmob(monkeypatch):
+    # Token real observado en la web de FotMob para /api/data/matchOdds.
+    monkeypatch.setattr(fotmob.time, "time", lambda: 1796400351.137)
+    token = fotmob._xmas_header("https://www.fotmob.com/api/data/matchOdds?matchId=5795525")
+    data = json.loads(base64.b64decode(token))
+    assert data["body"]["code"] == 1796400351137
+    assert data["signature"] == "7A5631D228E681B251C2541AF82C3BF9"
 
 
 # --- Bloque de clasificación --------------------------------------------------

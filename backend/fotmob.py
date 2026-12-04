@@ -17,6 +17,7 @@ partido.
 
 from __future__ import annotations
 
+import base64
 import calendar
 import hashlib
 import json
@@ -29,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from functools import wraps
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -759,9 +761,36 @@ def _attendance(value):
     return value
 
 
+# FotMob protege sus endpoints /api/data/* con la cabecera «x-mas»: un token
+# firmado (MD5) que caduca, generado por su propia web. Replicamos el algoritmo:
+#   firma    = MD5(JSON({url, code, foo, buildTime}) + SECRET).upper()
+#   x-mas    = base64(JSON({body, signature}))
+_XMAS_SECRET = "b0373f4d0743707732472d658ccc12ff7577eca80b90710e21b9b814883c99ea"
+_XMAS_FOO = "production:edf0a35fc44505537e6c0141bc19582a03ffb240"
+_XMAS_BUILD_TIME = "1796391363542"
+
+
+def _xmas_header(url: str) -> str:
+    """Token «x-mas» que FotMob exige en las llamadas a /api/data/*."""
+    parts = urlsplit(url)
+    path = parts.path + (f"?{parts.query}" if parts.query else "")
+    body = {
+        "url": path,
+        "code": int(time.time() * 1000),
+        "foo": _XMAS_FOO,
+        "buildTime": _XMAS_BUILD_TIME,
+    }
+    raw = json.dumps(body, separators=(",", ":"), ensure_ascii=False)
+    signature = hashlib.md5((raw + _XMAS_SECRET).encode("utf-8")).hexdigest().upper()
+    token = json.dumps(
+        {"body": body, "signature": signature}, separators=(",", ":"), ensure_ascii=False
+    )
+    return base64.b64encode(token.encode("utf-8")).decode("ascii")
+
+
 @_ttl_cache(maxsize=128, persist=True)
 def _heatmap_json(url: str) -> dict:
-    res = _session.get(url, timeout=40)
+    res = _session.get(url, timeout=40, headers={"x-mas": _xmas_header(url)})
     res.raise_for_status()
     return res.json()
 
